@@ -904,6 +904,66 @@
           </div>
         </div>
 
+        <!-- Accra Rentals ML -->
+        <div class="project-card">
+          <div class="project-top">
+            <a href="https://github.com/Quincy-000/accra-rentals-predictor" target="_blank" class="project-title">Accra Rentals — Price Predictor</a>
+            <span class="project-arrow">↗</span>
+          </div>
+          <p class="project-desc">
+            End-to-end data project on real Ghana listings: a Selenium scraper pulled 226 live MeQasa apartments, and a
+            cleaning pipeline handled the mess — monthly-only filter, neighborhood spelling merges, outlier guard.
+            Cross-validation caught a data bug a single split missed (one listing had its price typed into the baths
+            field, driving one CV fold to R² −55,176) — now a permanent regression test. Linear regression beat
+            RandomForest and GradientBoosting on the hold-out (R² 0.666) and was the steadiest across 5-fold CV.
+            58 tests, green on GitHub Actions — clone it and pytest reproduces everything.
+          </p>
+          <div class="diagram-wrapper">
+            <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;font-size:11px;">
+              <!-- Row: MeQasa -> scraper -> clean -> model -> tests/CI -->
+              <rect x="12" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="68" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">MeQasa</text>
+              <text x="68" y="87" text-anchor="middle" fill="#62666d" font-size="9">226 live listings</text>
+
+              <line x1="124" y1="73" x2="148" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="145,69 153,73 145,77" fill="rgba(255,255,255,0.15)"/>
+
+              <rect x="156" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="212" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Selenium</text>
+              <text x="212" y="87" text-anchor="middle" fill="#62666d" font-size="9">fixture-tested parser</text>
+
+              <line x1="268" y1="73" x2="292" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="289,69 297,73 289,77" fill="rgba(255,255,255,0.15)"/>
+
+              <rect x="300" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="356" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Cleaning</text>
+              <text x="356" y="87" text-anchor="middle" fill="#62666d" font-size="9">CV caught baths=9000</text>
+
+              <line x1="412" y1="73" x2="436" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="433,69 441,73 433,77" fill="rgba(255,255,255,0.15)"/>
+
+              <rect x="444" y="50" width="112" height="46" rx="6" fill="none" stroke="#5b6af0" stroke-width="1.5"/>
+              <text x="500" y="72" text-anchor="middle" fill="#5b6af0" font-weight="500" font-size="11">Linear Regression</text>
+              <text x="500" y="87" text-anchor="middle" fill="#62666d" font-size="9">R² 0.666 hold-out · wins CV</text>
+
+              <line x1="556" y1="73" x2="580" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="577,69 585,73 577,77" fill="rgba(255,255,255,0.15)"/>
+
+              <rect x="588" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="644" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">pytest + CI</text>
+              <text x="644" y="87" text-anchor="middle" fill="#62666d" font-size="9">58 tests · GH Actions</text>
+            </svg>
+          </div>
+          <div class="project-tags">
+            <span class="project-tag">Python</span>
+            <span class="project-tag">Selenium</span>
+            <span class="project-tag">pandas</span>
+            <span class="project-tag">scikit-learn</span>
+            <span class="project-tag">GitHub Actions</span>
+            <span class="project-tag">pytest</span>
+          </div>
+        </div>
+
         <!-- K8s Article -->
         <div class="project-card">
           <div class="project-top">
