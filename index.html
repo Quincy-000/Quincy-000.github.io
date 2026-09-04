@@ -919,39 +919,31 @@
             58 tests, green on GitHub Actions — clone it and pytest reproduces everything.
           </p>
           <div class="diagram-wrapper">
-            <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;font-size:11px;">
+            <svg viewBox="0 0 817 150" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;font-size:11px;">
               <!-- Row: MeQasa -> scraper -> clean -> model -> tests/CI -->
-              <rect x="12" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="68" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">MeQasa</text>
-              <text x="68" y="87" text-anchor="middle" fill="#62666d" font-size="9">226 live listings</text>
-
-              <line x1="124" y1="73" x2="148" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="145,69 153,73 145,77" fill="rgba(255,255,255,0.15)"/>
-
-              <rect x="156" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="212" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Selenium</text>
-              <text x="212" y="87" text-anchor="middle" fill="#62666d" font-size="9">fixture-tested parser</text>
-
-              <line x1="268" y1="73" x2="292" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="289,69 297,73 289,77" fill="rgba(255,255,255,0.15)"/>
-
-              <rect x="300" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="356" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Cleaning</text>
-              <text x="356" y="87" text-anchor="middle" fill="#62666d" font-size="9">CV caught baths=9000</text>
-
-              <line x1="412" y1="73" x2="436" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="433,69 441,73 433,77" fill="rgba(255,255,255,0.15)"/>
-
-              <rect x="444" y="50" width="112" height="46" rx="6" fill="none" stroke="#5b6af0" stroke-width="1.5"/>
-              <text x="500" y="72" text-anchor="middle" fill="#5b6af0" font-weight="500" font-size="11">Linear Regression</text>
-              <text x="500" y="87" text-anchor="middle" fill="#62666d" font-size="9">R² 0.666 hold-out · wins CV</text>
-
-              <line x1="556" y1="73" x2="580" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="577,69 585,73 577,77" fill="rgba(255,255,255,0.15)"/>
-
-              <rect x="588" y="50" width="112" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="644" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">pytest + CI</text>
-              <text x="644" y="87" text-anchor="middle" fill="#62666d" font-size="9">58 tests · GH Actions</text>
+              <rect x="12.0" y="50" width="115.8" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="69.9" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">MeQasa</text>
+              <text x="69.9" y="87" text-anchor="middle" fill="#62666d" font-size="9">226 live listings</text>
+              <line x1="127.8" y1="73" x2="151.8" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="148.8,69 156.8,73 148.8,77" fill="rgba(255,255,255,0.15)"/>
+              <rect x="159.8" y="50" width="137.4" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="228.5" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Selenium</text>
+              <text x="228.5" y="87" text-anchor="middle" fill="#62666d" font-size="9">fixture-tested parser</text>
+              <line x1="297.2" y1="73" x2="321.2" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="318.2,69 326.2,73 318.2,77" fill="rgba(255,255,255,0.15)"/>
+              <rect x="329.2" y="50" width="137.4" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="397.9" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Cleaning</text>
+              <text x="397.9" y="87" text-anchor="middle" fill="#62666d" font-size="9">baths=9000 bug caught</text>
+              <line x1="466.6" y1="73" x2="490.6" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="487.6,69 495.6,73 487.6,77" fill="rgba(255,255,255,0.15)"/>
+              <rect x="498.6" y="50" width="136.2" height="46" rx="6" fill="none" stroke="#5b6af0" stroke-width="1.5"/>
+              <text x="566.7" y="72" text-anchor="middle" fill="#5b6af0" font-weight="500" font-size="11">Linear Regression</text>
+              <text x="566.7" y="87" text-anchor="middle" fill="#62666d" font-size="9">R² 0.666 · winner</text>
+              <line x1="634.8" y1="73" x2="658.8" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <polygon points="655.8,69 663.8,73 655.8,77" fill="rgba(255,255,255,0.15)"/>
+              <rect x="666.8" y="50" width="137.4" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <text x="735.5" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">pytest + CI</text>
+              <text x="735.5" y="87" text-anchor="middle" fill="#62666d" font-size="9">58 tests · GH Actions</text>
             </svg>
           </div>
           <div class="project-tags">
