@@ -907,11 +907,11 @@
           </div>
           <p class="project-desc">
             End-to-end data project on real Ghana listings: a Selenium scraper pulled 226 live MeQasa apartments, and a
-            cleaning pipeline handled the mess — monthly-only filter, neighborhood spelling merges, outlier guard.
-            Cross-validation caught a data bug a single split missed (one listing had its price typed into the baths
-            field, driving one CV fold to R² −55,176) — now a permanent regression test. Linear regression beat
+            cleaning pipeline handled the mess — monthly-only filter, neighbourhood spelling merges, outlier guard.
+            Cross-validation caught a data bug a single split missed (one listing had 9000 in both the price and baths
+            fields, sending one CV fold's R² deeply negative) — now a permanent regression test. Linear regression beat
             RandomForest and GradientBoosting on the hold-out (R² 0.666) and was the steadiest across 5-fold CV.
-            58 tests, green on GitHub Actions — clone it and pytest reproduces everything.
+            58 tests, green on GitHub Actions — pytest runs the checks and model/train.py reproduces the scores.
           </p>
           <div class="diagram-wrapper">
             <svg viewBox="0 0 817 150" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;font-size:11px;">
