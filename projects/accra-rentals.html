@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accra Rentals — Price Predictor | Cudjoe Quincy</title>
+  <meta name="description" content="A rent predictor built from 226 scraped Accra listings, cleaned to 202 rows: linear regression wins, and cross-validation catches a corrupt row.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Accra Rentals — Price Predictor">
+  <meta property="og:description" content="226 scraped listings, a cleaning pipeline and three models — with the bad row 5-fold cross-validation exposed.">
+  <meta property="og:url" content="https://quincy-000.github.io/projects/accra-rentals.html">
+  <meta name="twitter:card" content="summary">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <nav class="site">
+    <div class="wrap nav-bar">
+      <a href="../index.html" class="nav-brand">~/portfolio</a>
+      <div class="nav-links">
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="mailto:quincycudjoe1@gmail.com">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="proj-hero">
+    <div class="wrap">
+      <a href="../index.html#projects" class="back">&larr; All projects</a>
+      <p class="kicker">Aug&ndash;Sep 2026</p>
+      <h1>Accra Rentals &mdash; Price Predictor</h1>
+      <p class="lede">A rent predictor built from 226 scraped Accra listings &mdash; and the bad row cross-validation caught.</p>
+      <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">scikit-learn</span>
+        <span class="tag">pandas</span>
+        <span class="tag">Selenium</span>
+        <span class="tag">pytest</span>
+        <span class="tag">GitHub Actions</span>
+      </div>
+      <p class="repo-link"><a href="https://github.com/Quincy-000/accra-rentals-predictor" target="_blank" rel="noopener">github.com/Quincy-000/accra-rentals-predictor</a></p>
+    </div>
+  </header>
+
+  <main class="wrap proj-main">
+
+    <section id="summary">
+      <p class="summary">Accra Rentals predicts the monthly rent of an Accra apartment from five features &mdash;
+      beds, baths, garages, neighbourhood and furnished &mdash; using a 30 August 2026 snapshot of 226 MeQasa
+      listings. A cleaning pipeline takes them to 202 rows, three models are compared on the same 80/20 split and
+      with 5-fold cross-validation, and linear regression wins. 58 fixture-based tests run in CI on every
+      push.</p>
+      <span class="read-time">4 min read</span>
+    </section>
+
+    <section id="problem">
+      <h2>The problem</h2>
+      <p>Rent listings are messy: the same neighbourhood is spelled three ways, prices come per day or per
+      month, optional fields are missing, and at least one card holds an impossible number. A model trained on
+      that without checks will learn the mess. The goal was a reproducible pipeline &mdash; raw page to scored
+      model &mdash; that could surface its own bad rows.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <figure>
+        <div style="overflow-x: auto;">
+          <img src="../assets/accra/pipeline-flow.png" style="min-width: 740px;" alt="Five-stage pipeline: Selenium scrape of 226 listings and 46 parser tests; cleaning with monthly-only filter, outlier guard and 202 rows; comparison of Linear Regression, Random Forest and Gradient Boosting; Linear Regression wins with R² 0.666 and CV 0.557 ±0.148; 58 tests green on GitHub Actions.">
+        </div>
+        <figcaption>From listing page to model. The tests run on saved pages, so they don't need the live site.</figcaption>
+      </figure>
+      <p>The scraper (<code>scripts/crawl_listings.py</code>, <code>scraper/parser.py</code>) turns listing cards
+      into <code>data/listings.csv</code>. <code>model/clean.py</code> keeps monthly listings only, merges
+      neighbourhood spellings, nulls implausible areas, drops bathrooms above 10 and groups neighbourhoods with
+      fewer than three listings into &ldquo;Other&rdquo;. <code>model/train.py</code> makes one 80/20 split
+      (<code>random_state=42</code>), fits a pipeline per model and runs 5-fold cross-validation on the full
+      cleaned set.</p>
+    </section>
+
+    <section id="decisions">
+      <h2>Key decisions</h2>
+
+      <div class="decision">
+        <h3>Monthly listings only</h3>
+        <p>Daily and weekly prices were normalised to monthly in the scrape, which pushes them to the top of the
+        distribution. Rather than model them, cleaning keeps <code>price_period == "month"</code> and drops the
+        rest &mdash; 21 rows, 226 &rarr; 205 &mdash; then drops 3 rows missing beds or baths.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Drop a row when bathrooms are impossible</h3>
+        <p><code>clean_baths()</code> treats anything above 10 as invalid. The value is returned as missing,
+        which drops the row outright &mdash; a corrupt value, not an extreme one.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Put rare neighbourhoods in &ldquo;Other&rdquo;</h3>
+        <p>Below three listings a category is too thin to learn from. Grouping them leaves 17 neighbourhood
+        categories from 82 raw names, while the spelling map merges variants of the big ones.</p>
+      </div>
+
+      <div class="decision">
+        <h3>One split and one CV loop for all three models</h3>
+        <p>Linear Regression, RandomForest and GradientBoosting share the same preprocessor, the same 161/41
+        split and the same 5 folds, so the comparison is like for like; the choice is made on both the hold-out
+        score and stability across folds.</p>
+      </div>
+    </section>
+
+    <section id="broke">
+      <h2>What broke</h2>
+      <p>One listing in Kwabenya (id 473413) carried <strong>9000 in both its monthly price and its bathrooms
+      field</strong>. The 80/20 split did not flag it. 5-fold cross-validation did: when the row landed in
+      a validation fold, the linear model&rsquo;s R&sup2; went deeply negative &mdash; a score so bad that
+      it pointed back at the data, not the model.</p>
+
+      <p>The fix is a plausibility bound in the cleaning step: <code>clean_baths()</code> drops any row whose
+      bathrooms count is above 10. The regression test,
+      <code>tests/test_clean.py::test_extreme_baths_value_is_dropped</code>, feeds in a listing with
+      <code>baths = 9000</code> and asserts that only the healthy row survives. The clean dataset is 202 rows
+      with the bad one gone.</p>
+    </section>
+
+    <section id="verified">
+      <h2>What I verified</h2>
+      <ul class="facts">
+        <li><strong>Tests:</strong> 58 pass &mdash; 46 parser, 6 crawl, 5 cleaning, 1 training &mdash; and the
+        latest GitHub Actions run on the final commit is green.</li>
+        <li><strong>Hold-out (41 rows):</strong> Linear Regression R&sup2; 0.666, RMSE GH&#8373;5,846;
+        RandomForest 0.525; GradientBoosting 0.652.</li>
+        <li>For scale, the median rent in those 41 listings is GH&#8373;11,500, so an RMSE of GH&#8373;5,846 is
+        large. I wouldn't use this to price a particular flat.</li>
+        <li><strong>5-fold CV:</strong> Linear Regression 0.557 &plusmn;0.148; RandomForest 0.360 &plusmn;0.329;
+        GradientBoosting 0.322 &plusmn;0.429 &mdash; linear regression has both the best mean and the lowest
+        spread.</li>
+      </ul>
+
+      <figure>
+        <div style="overflow-x: auto;">
+          <img src="../assets/accra/pred-vs-actual.png" style="min-width: 740px;" alt="Scatter plot of predicted against actual monthly rent for 41 held-out listings; points cluster along the dashed y equals x line with R² 0.666 and RMSE about 5,846 GHS per month.">
+        </div>
+        <figcaption>Predicted against actual monthly rent on the 41 held-out listings. Points below the dashed
+        line were under-predicted.</figcaption>
+      </figure>
+    </section>
+
+    <section id="change">
+      <h2>What I'd change</h2>
+      <ul class="facts">
+        <li><strong>Get more data.</strong> 202 cleaned rows and a 41-row test set is small; tree ensembles are
+        starved at that size and the scores move with the split.</li>
+        <li><strong>Look at the 0.323 fold.</strong> One of the five cross-validation folds drags the mean down;
+        repeated or grouped CV would show whether it is a few odd listings or real variance.</li>
+        <li><strong>Guard the price itself.</strong> Cleaning caps beds, area and bathrooms, but no rule checks
+        the price for outliers &mdash; a second 9000-in-the-wrong-field could still get through.</li>
+        <li><strong>Pin the requirements.</strong> <code>requirements.txt</code> uses <code>&gt;=</code> lower
+        bounds rather than exact versions, so a fresh install can drift.</li>
+      </ul>
+    </section>
+
+    <div class="pager">
+      <a href="../index.html#projects">&larr; All projects</a>
+      <a class="next" href="pulse.html">Next: Pulse &mdash; a job queue you can watch break &rarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="wrap site-footer">
+    <a href="https://github.com/Quincy-000" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/quincy-cudjoe" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:quincycudjoe1@gmail.com">Email</a>
+  </footer>
+
+</body>
+</html>

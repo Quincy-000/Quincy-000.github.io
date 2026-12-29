@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse — a job queue you can watch break | Cudjoe Quincy</title>
+  <meta name="description" content="Pulse is a small job-queue service built to be observed: six Prometheus metrics, five bounded fault endpoints, and one real incident where the graph recorded nothing.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pulse — a job queue you can watch break">
+  <meta property="og:description" content="I built a job queue that can be made to fail on command, then broke it to see whether its own metrics told the truth.">
+  <meta property="og:url" content="https://quincy-000.github.io/projects/pulse.html">
+  <meta name="twitter:card" content="summary">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <nav class="site">
+    <div class="wrap nav-bar">
+      <a href="../index.html" class="nav-brand">~/portfolio</a>
+      <div class="nav-links">
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="mailto:quincycudjoe1@gmail.com">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="proj-hero">
+    <div class="wrap">
+      <a href="../index.html#projects" class="back">&larr; All projects</a>
+      <p class="kicker">Sep&ndash;Oct 2026</p>
+      <h1>Pulse &mdash; a job queue you can watch break</h1>
+      <p class="lede">Kill the worker and the readiness check answers 503. Then the graph shows you why.</p>
+      <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">FastAPI</span>
+        <span class="tag">Prometheus</span>
+        <span class="tag">Grafana</span>
+        <span class="tag">Docker</span>
+        <span class="tag">Helm</span>
+        <span class="tag">Kubernetes</span>
+      </div>
+      <p class="repo-link"><a href="https://github.com/Quincy-000/k8s-observability-lab" target="_blank" rel="noopener">github.com/Quincy-000/k8s-observability-lab</a></p>
+    </div>
+  </header>
+
+  <main class="wrap proj-main">
+
+    <section id="summary">
+      <p class="summary">Pulse is a small HTTP service that accepts jobs, works through them in the
+      background, publishes six numbers about itself, and can be made to fail on command. It runs
+      on one minikube node on my laptop. I built it to practise <em>operating</em> a service rather
+      than shipping one &mdash; notice a problem, measure it, prove what happened &mdash; and then
+      broke it on purpose to check the numbers told the truth.</p>
+      <span class="read-time">4 min read</span>
+    </section>
+
+    <section id="problem">
+      <h2>The problem</h2>
+      <p>A growing backlog, a slow endpoint, a memory leak: none are visible by looking at an
+      application, only in a graph over time. So I built the graph first, and a service to break in
+      front of it. Every fault had to be one I could trigger, measure and write down &mdash; and if
+      the graph did not show it, that was a finding too.</p>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <div class="diagram-scroll">
+        <svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One Python process: HTTP API feeding an in-memory queue, a worker thread, a metrics endpoint read by Prometheus and shown in Grafana, and kubelet probes asking health and readiness." style="font-family:'JetBrains Mono',monospace;">
+          <!-- Row 1 -->
+          <rect x="8" y="24" width="120" height="52" rx="8" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.3"/>
+          <text x="68" y="46" text-anchor="middle" fill="#f7f8f8" font-size="12.5" font-weight="500">Browser / curl</text>
+          <text x="68" y="62" text-anchor="middle" fill="#9aa1ad" font-size="9">control page at /</text>
+
+          <rect x="168" y="24" width="156" height="52" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.5"/>
+          <text x="246" y="46" text-anchor="middle" fill="#5b6af0" font-size="12.5" font-weight="500">HTTP API</text>
+          <text x="246" y="62" text-anchor="middle" fill="#bcc3ce" font-size="9">POST /jobs &middot; /fault/*</text>
+
+          <rect x="364" y="24" width="136" height="52" rx="8" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.3"/>
+          <text x="432" y="46" text-anchor="middle" fill="#f7f8f8" font-size="12.5" font-weight="500">job queue</text>
+          <text x="432" y="62" text-anchor="middle" fill="#9aa1ad" font-size="9">in memory &middot; queue_depth</text>
+
+          <rect x="540" y="24" width="160" height="52" rx="8" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.3"/>
+          <text x="620" y="46" text-anchor="middle" fill="#f7f8f8" font-size="12.5" font-weight="500">worker thread</text>
+          <text x="620" y="62" text-anchor="middle" fill="#9aa1ad" font-size="9">one job at a time</text>
+
+          <line x1="128" y1="50" x2="160" y2="50" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+          <polygon points="156,45 166,50 156,55" fill="rgba(255,255,255,0.25)"/>
+          <line x1="324" y1="50" x2="356" y2="50" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+          <polygon points="352,45 362,50 352,55" fill="rgba(255,255,255,0.25)"/>
+          <line x1="500" y1="50" x2="532" y2="50" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+          <polygon points="528,45 538,50 528,55" fill="rgba(255,255,255,0.25)"/>
+
+          <!-- Row 2 -->
+          <rect x="168" y="154" width="156" height="52" rx="8" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.3" stroke-dasharray="4,3"/>
+          <text x="246" y="176" text-anchor="middle" fill="#bcc3ce" font-size="12.5" font-weight="500">kubelet probes</text>
+          <text x="246" y="192" text-anchor="middle" fill="#9aa1ad" font-size="9">/healthz &middot; /readyz</text>
+
+          <rect x="364" y="154" width="136" height="52" rx="8" fill="none" stroke="#bcc3ce" stroke-width="1.3"/>
+          <text x="432" y="176" text-anchor="middle" fill="#f7f8f8" font-size="12.5" font-weight="500">Prometheus</text>
+          <text x="432" y="192" text-anchor="middle" fill="#9aa1ad" font-size="9">scrapes /metrics 15s</text>
+
+          <rect x="540" y="154" width="160" height="52" rx="8" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.3"/>
+          <text x="620" y="176" text-anchor="middle" fill="#f7f8f8" font-size="12.5" font-weight="500">Grafana</text>
+          <text x="620" y="192" text-anchor="middle" fill="#9aa1ad" font-size="9">7 panels, saved as JSON</text>
+
+          <!-- probes ask the API -->
+          <line x1="246" y1="154" x2="246" y2="84" stroke="rgba(255,255,255,0.25)" stroke-width="1.3" stroke-dasharray="4,3"/>
+          <polygon points="241,88 246,78 251,88" fill="rgba(255,255,255,0.25)"/>
+          <text x="254" y="122" fill="#bcc3ce" font-size="9">asks every 10s</text>
+
+          <!-- API to Prometheus -->
+          <path d="M300,76 V112 H432 V150" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+          <polygon points="427,146 432,156 437,146" fill="rgba(255,255,255,0.25)"/>
+          <text x="352" y="106" fill="#bcc3ce" font-size="9">GET /metrics</text>
+
+          <!-- Prometheus to Grafana -->
+          <line x1="500" y1="180" x2="532" y2="180" stroke="rgba(255,255,255,0.25)" stroke-width="1.3"/>
+          <polygon points="528,175 538,180 528,185" fill="rgba(255,255,255,0.25)"/>
+
+          <!-- container outline of the process -->
+          <rect x="156" y="20" width="424" height="92" rx="10" fill="none" stroke="rgba(91,106,240,0.25)" stroke-width="1" stroke-dasharray="2,4"/>
+          <text x="158" y="14" fill="#bcc3ce" font-size="9">one Python process (one container, 256Mi limit)</text>
+        </svg>
+      </div>
+      <p class="diagram-caption">One process: an HTTP API, an in-memory queue, one worker thread and a
+      <code>/metrics</code> page. Prometheus reads it every 15 seconds; the kubelet asks two different
+      questions &mdash; is it alive (<code>/healthz</code>), and should it get traffic
+      (<code>/readyz</code>).</p>
+      <p>Five fault endpoints (<code>/fault/slow</code>, <code>/fault/error</code>,
+      <code>/fault/cpu</code>, <code>/fault/memory</code>, <code>/fault/reset</code>), and the same
+      five buttons on a hand-written control page that polls <code>/state</code> once a second.
+      Three dependencies (FastAPI, uvicorn, prometheus-client), no database.</p>
+    </section>
+
+    <section id="decisions">
+      <h2>Key decisions</h2>
+
+      <div class="decision">
+        <h3>Six numbers, each able to move on its own</h3>
+        <p>Received, processed, failed by reason, job duration, queue depth, worker busy.
+        <code>queue_depth</code> matters most: nothing else in the app shows a backlog. It is a
+        gauge, not a counter &mdash; a counter only goes up, so a backlog read from one becomes a
+        meaningless ever-growing number.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Readiness answers with a status code, not a sentence</h3>
+        <p><code>/healthz</code> is always 200: the process is alive, and restarting it would not
+        help. <code>/readyz</code> returns <strong>503</strong> when the worker thread is dead,
+        because Kubernetes reads the code, not the body.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Every fault has a ceiling</h3>
+        <p>At most 10 s per job, 100% errors, 30 s of CPU (a second burn gets 429), 200 MB of
+        memory &mdash; enforced at the API (<code>ms=10001</code>, <code>rate=101</code>,
+        <code>count=1001</code> all return 422). On a two-CPU laptop an unbounded fault produces
+        a dead machine, not an experiment. The chart limits memory to 256Mi. In a local Docker container I measured 35 MiB idle and
+        about 235 MiB holding the 200 MB maximum fault, which leaves about 21 MiB of headroom.
+        That is tighter than I'd like.</p>
+      </div>
+    </section>
+
+    <section id="broke">
+      <h2>What broke</h2>
+      <p>On 18 October I ran <code>/fault/memory?mb=200</code> against the deployed pod. It holds
+      200 MB inside the process, and the pod went unresponsive. This is what the Memory panel
+      recorded:</p>
+
+      <figure class="fig-narrow">
+        <img src="../assets/pulse/memory-gap.jpg?v=3" alt="Grafana Memory panel showing the process resident memory flat at about 36 MiB with a gap in the line between 22:03 and 22:04" loading="lazy">
+        <figcaption>The line never climbs toward the 256Mi limit. It sits at 36&ndash;47 MiB, stops
+        for a minute and a half, and starts again. Prometheus couldn't scrape the unresponsive process, so the spike was never recorded.</figcaption>
+      </figure>
+
+      <p>The cluster recorded restarts 8 &rarr; 11, fifteen failed scrapes in fifteen minutes, and
+      <strong>exit code 0, Reason Completed</strong> &mdash; not an OOM kill. The cause was the
+      liveness probe: <code>timeout=1s</code>, three misses, restart. A one-second deadline on a
+      250m CPU container running single-GIL Python was killing a <em>busy</em> pod, not a wedged
+      one; and every restart reset the counters the incident depended on.</p>
+
+      <p>Liveness is now <code>timeoutSeconds: 3</code>; readiness stays at 1 s, since failing
+      readiness only removes traffic. The same 200 MB fault gave <strong>one</strong> restart
+      instead of three &mdash; readiness pulled the pod out before liveness reached three strikes.
+      It helped, not cured: at 200 MB on a 4.8 GiB host with swap full, the process stops answering
+      for longer than 30 seconds. That residual is host memory, not probe tuning, and I recorded it
+      as such.</p>
+
+      <p>The lesson: <strong>a self-instrumented process cannot report its own death.</strong> Every
+      metric here is served by the process being killed &mdash; which is why production stacks keep
+      memory and restart counts in kubelet-side exporters.</p>
+    </section>
+
+    <section id="verified">
+      <h2>What I verified</h2>
+      <ul class="facts">
+        <li><strong>Tests:</strong> 14 pytest tests pass, run by GitHub Actions on every push.</li>
+        <li><strong>Bounds:</strong> out-of-range faults return 422; a second CPU burn returns 429;
+        100 + 100 MB are accepted and the next 100 returns 429.</li>
+        <li><strong>Probes:</strong> worker thread dead &rarr; <code>/healthz</code> 200 and
+        <code>/readyz</code> 503, checked against the running service.</li>
+        <li><strong>Chart:</strong> <code>helm lint</code> clean, <code>helm template</code> read
+        line by line, <code>helm install</code> on minikube v1.35.1, <code>helm test</code> passed.</li>
+        <li><strong>Incidents:</strong> five written up in <code>docs/incidents/</code>, each from a
+        real run with screenshots before and after.</li>
+      </ul>
+
+      <figure class="fig-baseline">
+        <img src="../assets/pulse/queue-baseline.png" alt="Grafana Queue depth panel: a spike from zero to about 93 jobs that drains back to zero within a few seconds" loading="lazy">
+        <figcaption>Baseline before the slow fault: 100 jobs queued &mdash; depth spikes to about 93
+        and drains quickly.</figcaption>
+      </figure>
+
+      <figure class="fig-throughput">
+        <img src="../assets/pulse/slow-fault.png?v=2" alt="Grafana panels: Failures shows No data, Throughput peaks at about 0.6 ops per second during the slow fault" loading="lazy">
+        <figcaption>Under <code>/fault/slow?ms=1000</code>, the same 100 jobs reach a similar
+        queue depth (94, against about 93 at baseline), but peak throughput falls from about 1.7 ops/s to 0.618 ops/s. Failures
+        stays empty, so an error-rate alert would have missed it; throughput and job duration
+        showed it.</figcaption>
+      </figure>
+    </section>
+
+    <section id="change">
+      <h2>What I'd change</h2>
+      <ul class="facts">
+        <li><strong>Derive the liveness timeout from the app, not the example chart.</strong> One
+        second was inherited; my own numbers showed it was never safe.</li>
+        <li><strong>Write the runbook.</strong> The five incident notes are raw material, not a
+        one-page "if this panel looks like that, do this".</li>
+        <li><strong>Pin the image by commit SHA.</strong> A rebuild never reached the node until
+        <code>minikube image load</code> again, and nothing in the cluster told me the running build
+        was older than my file.</li>
+        <li><strong>Drop the private-attribute read</strong> in <code>/state</code>
+        (<code>worker_busy._value</code>) for a module-level variable.</li>
+      </ul>
+    </section>
+
+    <div class="pager">
+      <a href="../index.html#projects">&larr; All projects</a>
+      <a class="next" href="event-ticketing.html">Next: Event Registration &amp; Ticketing &rarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="wrap site-footer">
+    <a href="https://github.com/Quincy-000" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/quincy-cudjoe" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:quincycudjoe1@gmail.com">Email</a>
+  </footer>
+
+</body>
+</html>

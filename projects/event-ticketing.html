@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Registration &amp; Ticketing | Cudjoe Quincy</title>
+  <meta name="description" content="A serverless event registration API where the last seat can only be won once: one DynamoDB transaction for the seat and the registration, and a cancel that can no longer half-fail.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Event Registration &amp; Ticketing">
+  <meta property="og:description" content="I built a serverless sign-up API, proved the last-seat guard with two concurrent users, and fixed a cancel that could half-fail.">
+  <meta property="og:url" content="https://quincy-000.github.io/projects/event-ticketing.html">
+  <meta name="twitter:card" content="summary">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <nav class="site">
+    <div class="wrap nav-bar">
+      <a href="../index.html" class="nav-brand">~/portfolio</a>
+      <div class="nav-links">
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="mailto:quincycudjoe1@gmail.com">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="proj-hero">
+    <div class="wrap">
+      <a href="../index.html#projects" class="back">&larr; All projects</a>
+      <p class="kicker">Aug&ndash;Dec 2026</p>
+      <h1>Event Registration &amp; Ticketing</h1>
+      <p class="lede">Two people ask for the last seat at the same moment. One gets it.</p>
+      <div class="tags">
+        <span class="tag">AWS Lambda</span>
+        <span class="tag">API Gateway</span>
+        <span class="tag">DynamoDB</span>
+        <span class="tag">Cognito</span>
+        <span class="tag">Terraform</span>
+        <span class="tag">GitHub OIDC</span>
+        <span class="tag">Serverless</span>
+      </div>
+      <p class="repo-link"><a href="https://github.com/Quincy-000/event-ticketing-capstone" target="_blank" rel="noopener">github.com/Quincy-000/event-ticketing-capstone</a> &middot; <a href="https://d2uw2vu9i777ls.cloudfront.net" target="_blank" rel="noopener">live demo</a></p>
+    </div>
+  </header>
+
+  <main class="wrap proj-main">
+
+    <section id="summary">
+      <p class="summary">Event Registration &amp; Ticketing is a serverless sign-up API: four REST endpoints on API
+      Gateway, two Python Lambdas, two DynamoDB tables with two GSIs, Cognito sign-in and CloudFront for HTTPS.
+      It replaces a Microsoft Forms and Excel workflow where a person copied every name into a sheet by hand.
+      The hard part is one number, <code>registeredCount</code>: two requests can arrive for the last seat at
+      the same moment, and only one may get it.</p>
+      <span class="read-time">5 min read</span>
+    </section>
+
+    <section id="problem">
+      <h2>The problem</h2>
+      <p>Organizers collected registrations through Microsoft Forms and copied them into Excel by hand.
+      Nothing checked capacity, so an event could be oversold; nothing checked duplicates either. Every
+      registration and cancellation was manual, and there was no live seat counter.</p>
+      <p>Moving the form to a database is not the interesting part. The counter and the registration have to
+      move together &mdash; if one write lands and the other does not, the number stops meaning anything.</p>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <div class="diagram-scroll">
+        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture: browser loads the site through CloudFront from S3 and signs in at Cognito; API Gateway routes to two Lambdas; the events Lambda scans Events; the registrations Lambda reads and writes Registrations and updates the seat count in Events; both Lambdas log to CloudWatch, which alarms through SNS to email." style="font-family:'JetBrains Mono',monospace;">
+  <g transform="translate(-7,0)">
+          <rect x="24" y="30" width="130" height="44" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
+          <text x="89.0" y="49" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Browser</text>
+          <text x="89.0" y="66" text-anchor="middle" fill="#bcc3ce" font-size="13">user</text>
+          <rect x="290" y="30" width="130" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="355.0" y="49" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">CloudFront</text>
+          <text x="355.0" y="66" text-anchor="middle" fill="#bcc3ce" font-size="13">CDN · HTTPS</text>
+          <rect x="520" y="30" width="120" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="580.0" y="49" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">S3</text>
+          <text x="580.0" y="66" text-anchor="middle" fill="#bcc3ce" font-size="13">static site</text>
+          <rect x="24" y="112" width="130" height="44" rx="8" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <text x="89.0" y="131" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Cognito</text>
+          <text x="89.0" y="148" text-anchor="middle" fill="#bcc3ce" font-size="13">hosted UI</text>
+          <path d="M154,52 L281.0,52.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="290,52 281.0,56.0 281.0,48.0" fill="#bcc3ce"/>
+          <text x="222" y="43" text-anchor="middle" fill="#bcc3ce" font-size="13">HTTPS</text>
+          <path d="M420,52 L511.0,52.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="520,52 511.0,56.0 511.0,48.0" fill="#bcc3ce"/>
+          <text x="470" y="43" text-anchor="middle" fill="#bcc3ce" font-size="13">OAC</text>
+          <path d="M89,74 L89.0,103.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <polygon points="89,112 85.0,103.0 93.0,103.0" fill="#bcc3ce"/>
+          <text x="81" y="97" text-anchor="end" fill="#bcc3ce" font-size="13">sign-in</text>
+          <path d="M140,74 L140,88 L176,88 L176.0,187.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="176,196 172.0,187.0 180.0,187.0" fill="#bcc3ce"/>
+          <text x="184" y="116" text-anchor="start" fill="#bcc3ce" font-size="13">Bearer id_token</text>
+          <path d="M50,156 L50.0,187.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <polygon points="50,196 46.0,187.0 54.0,187.0" fill="#bcc3ce"/>
+          <text x="58" y="178" text-anchor="start" fill="#bcc3ce" font-size="13">authorizer</text>
+          <rect x="44" y="196" width="140" height="64" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
+          <text x="114.0" y="222.0" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">API Gateway</text>
+          <text x="114.0" y="244.0" text-anchor="middle" fill="#bcc3ce" font-size="13">REST · 4 routes</text>
+          <rect x="300" y="162" width="176" height="44" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
+          <text x="388.0" y="181" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Lambda</text>
+          <text x="388.0" y="198" text-anchor="middle" fill="#bcc3ce" font-size="13">events handler</text>
+          <rect x="300" y="230" width="176" height="44" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
+          <text x="388.0" y="249" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Lambda</text>
+          <text x="388.0" y="266" text-anchor="middle" fill="#bcc3ce" font-size="13">registrations handler</text>
+          <rect x="590" y="162" width="170" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="675.0" y="181" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Events</text>
+          <text x="675.0" y="198" text-anchor="middle" fill="#bcc3ce" font-size="13">capacity + count</text>
+          <rect x="590" y="230" width="170" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="675.0" y="249" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Registrations</text>
+          <text x="675.0" y="266" text-anchor="middle" fill="#bcc3ce" font-size="13">status · email GSI</text>
+          <path d="M184,212 L291.2512601228404,186.11176479793508" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="300,184 292.2,190.0 290.3,182.2" fill="#bcc3ce"/>
+          <path d="M184,244 L291.02132704419313,251.3807811754616" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="300,252 290.7,255.4 291.3,247.4" fill="#bcc3ce"/>
+          <path d="M476,184 L581.0,184.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="590,184 581.0,188.0 581.0,180.0" fill="#bcc3ce"/>
+          <text x="533" y="176" text-anchor="middle" fill="#bcc3ce" font-size="13">scan</text>
+          <path d="M476,252 L581.0,252.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="590,252 581.0,256.0 581.0,248.0" fill="#bcc3ce"/>
+          <text x="533" y="268" text-anchor="middle" fill="#bcc3ce" font-size="13">read / write</text>
+          <path d="M476,240 L496,240 L496,198 L581.0,198.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
+          <polygon points="590,198 581.0,202.0 581.0,194.0" fill="#bcc3ce"/>
+          <text x="502" y="221" text-anchor="start" fill="#bcc3ce" font-size="13">seat count</text>
+          <rect x="300" y="340" width="150" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="375.0" y="359" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">CloudWatch</text>
+          <text x="375.0" y="376" text-anchor="middle" fill="#bcc3ce" font-size="13">logs · alarms</text>
+          <rect x="506" y="340" width="110" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="561.0" y="359" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">SNS</text>
+          <text x="561.0" y="376" text-anchor="middle" fill="#bcc3ce" font-size="13">alarm topic</text>
+          <rect x="670" y="340" width="120" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
+          <text x="730.0" y="359" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Email</text>
+          <text x="730.0" y="376" text-anchor="middle" fill="#bcc3ce" font-size="13">operator</text>
+          <path d="M375,274 L375.0,331.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <polygon points="375,340 371.0,331.0 379.0,331.0" fill="#bcc3ce"/>
+          <text x="383" y="300" text-anchor="start" fill="#bcc3ce" font-size="13">logs</text>
+          <text x="383" y="316" text-anchor="start" fill="#bcc3ce" font-size="13">both Lambdas</text>
+          <path d="M450,362 L497.0,362.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <polygon points="506,362 497.0,366.0 497.0,358.0" fill="#bcc3ce"/>
+          <text x="478" y="352" text-anchor="middle" fill="#bcc3ce" font-size="13">alarm</text>
+          <path d="M616,362 L661.0,362.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <polygon points="670,362 661.0,366.0 661.0,358.0" fill="#bcc3ce"/>
+          <text x="643" y="352" text-anchor="middle" fill="#bcc3ce" font-size="13">email</text>
+          </g>
+</svg>
+      </div>
+      <p class="diagram-caption">A static page on S3, served through CloudFront over HTTPS; Cognito's hosted UI
+      issues the <code>id_token</code>; API Gateway authorises three of the four routes; the registrations
+      Lambda writes the seat counter and the registration row in one DynamoDB transaction. A CloudWatch
+      metric filter turns <code>REGISTRATION_FAILED</code> log lines into an alarm. <code>GET /events</code>
+      is public.</p>
+    </section>
+
+    <section id="decisions">
+      <h2>Key decisions</h2>
+
+      <div class="decision">
+        <h3>The seat and its registration commit together</h3>
+        <p>Register is one <code>TransactWriteItems</code> call: <code>ADD registeredCount :inc</code> on
+        Events with the condition <code>registeredCount &lt; totalCapacity</code>, plus the registration row.
+        DynamoDB evaluates the condition at commit time, not in application code, so two requests for the
+        last seat cannot both pass: one returns <code>201</code>, the other <code>409 Event is full</code>.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Cancellation is held to the same rule</h3>
+        <p>Cancel flips the row to cancelled only if it is still confirmed, and gives the seat back only if
+        the counter is above zero &mdash; both in one transaction. A second cancel returns <code>409</code>,
+        the counter can never go negative, and if the counter is already out of step nothing is written:
+        the response is <code>409 Seat count is out of sync; cancellation was not applied</code>.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Identity comes from the token, not the request</h3>
+        <p>Every registration is tied to the <code>email</code> claim in the Cognito <code>id_token</code>;
+        the API never accepts an email from the request body. Listing or cancelling someone else's
+        registration returns <code>403</code>. Sign-in happens on Cognito's hosted page, so passwords never
+        touch the application.</p>
+      </div>
+
+      <div class="decision">
+        <h3>No VPC</h3>
+        <p>Every dependency is a managed service reachable over AWS's network. A VPC would add a NAT gateway,
+        latency and ENI plumbing for no security gain.</p>
+      </div>
+
+      <div class="decision">
+        <h3>Keyless deploys that stop for a human</h3>
+        <p>The CD job assumes a role through GitHub OIDC; the trust policy pins the token to this
+        repository's <code>production</code> environment, not a branch, and no AWS keys live in GitHub
+        Secrets. GitHub waits for a reviewer before the job starts. The stack is 58 managed Terraform
+        resources across two reusable modules.</p>
+      </div>
+    </section>
+
+    <section id="broke">
+      <h2>What broke</h2>
+      <p>On 10 August a cancellation returned a 500 and left the registration cancelled. The event's
+      <code>registeredCount</code> was already 0 while a confirmed registration existed on it. Why the
+      counter was out of step is unknown: there was no CloudTrail trail and no API Gateway access logs, so
+      any write made outside the application left no trace.</p>
+
+      <p>Cancel was two writes in sequence: first flip the registration to cancelled, then decrement the
+      event's count if it was above zero. When the count was already 0 the second write was refused
+      (<code>ConditionalCheckFailedException</code>) &mdash; after the first had already committed. The row
+      said cancelled, the seat was never returned, and the caller saw a 500.</p>
+
+      <p>Register and cancel now each send one <code>TransactWriteItems</code> call carrying both items and
+      both conditions; a refused guard rolls the other write back. In the same situation the row stays
+      confirmed, the count stays 0, and the API answers <code>409</code>. A transaction conflict is retried
+      twice and then also gets a <code>409</code>, not a 500. The regression test sets up exactly that
+      state &mdash; a confirmed registration on an event whose count is 0 &mdash; cancels, and asserts the
+      row is still confirmed and the count unchanged.</p>
+    </section>
+
+    <section id="verified">
+      <h2>What I verified</h2>
+      <ul class="facts">
+        <li><strong>Race test, 28 December 2026:</strong> two Cognito test accounts, released together by a
+        barrier, ten rounds against a capacity-1 event. Every round: one <code>201</code>, one
+        <code>409</code> (<code>Event is full</code>), <code>registeredCount</code> 1, then the winner
+        cancelled (<code>200</code>) and the count back at 0. 10 out of 10.</li>
+        <li><strong>Tests:</strong> 15 pytest tests pass against a moto-mocked DynamoDB, including the
+        zero-count cancel regression and a simulated transaction conflict; CI also runs
+        <code>terraform validate</code>.</li>
+        <li><strong>Deploy:</strong> the transaction commit was applied by GitHub Actions after approval; a
+        live register and cancel on the deployed API returned <code>201</code> and <code>200</code> and
+        moved the count 2 &rarr; 3 &rarr; 2.</li>
+      </ul>
+    </section>
+
+    <section id="change">
+      <h2>What I'd change</h2>
+      <ul class="facts">
+        <li><strong>Make dedupe atomic.</strong> Register queries the email GSI for a confirmed row and then
+        writes; that is check-then-act, so two simultaneous submissions from the same address could both
+        pass. A composite key (event and email) with a conditional put would close it.</li>
+        <li><strong>Leave an audit trail for the counter.</strong> The drift behind the 10 August bug could
+        not be traced without CloudTrail data events or API access logs, and the repair script hard-codes
+        this seed's baselines.</li>
+        <li><strong>Make the capacity alarm less easy to trip.</strong> It fires at 3 or more failed
+        registrations in 5 minutes, so an ordinary sold-out event can set it off; my race runs made 11
+        rejected registrations and set it off.</li>
+        <li><strong>Pin CI dependencies and narrow the API Gateway source ARN</strong> from the route
+        wildcard to the routes that need it; add a waitlist and a confirmation email.</li>
+      </ul>
+    </section>
+
+    <div class="pager">
+      <a href="../index.html#projects">&larr; All projects</a>
+      <a class="next" href="accra-rentals.html">Next: Accra Rentals &mdash; Price Predictor &rarr;</a>
+    </div>
+
+  </main>
+
+  <footer class="wrap site-footer">
+    <a href="https://github.com/Quincy-000" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/quincy-cudjoe" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:quincycudjoe1@gmail.com">Email</a>
+  </footer>
+
+</body>
+</html>

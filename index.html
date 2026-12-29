@@ -5,156 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cudjoe Quincy</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-    :root {
-      --bg: #0a0a0f;
-      --surface: #0e0e15;
-      --elevated: #14141e;
-      --primary: #f7f8f8;
-      --secondary: #d0d6e0;
-      --muted: #8a8f98;
-      --subtle: #62666d;
-      --accent: #5b6af0;
-      --accent-hover: #7b86f5;
-      --accent-subtle: rgba(91, 106, 240, 0.1);
-      --border: rgba(255,255,255,0.08);
-      --border-subtle: rgba(255,255,255,0.04);
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--primary);
-      font-feature-settings: 'cv01', 'ss03';
-      min-height: 100vh;
-    }
-
-    /* ──────── ENTRY ANIMATIONS ──────── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-    @keyframes cometSweep {
-      0%   { transform: translateX(-120%); }
-      100% { transform: translateX(250%); }
-    }
-
-    @keyframes textShimmer {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(300%); }
-    }
-
-    .hero-inner > * {
-      opacity: 0;
-      animation: fadeUp 0.6s ease forwards;
-    }
-    .hero-inner > .badge         { animation-delay: 0.0s; }
-    .hero-inner > h1             { animation-delay: 0.15s; }
-    .hero-inner > .hero-sub      { animation-delay: 0.3s; }
-    .hero-inner > .pills         { animation-delay: 0.45s; }
-    .hero-inner > .actions       { animation-delay: 0.6s; }
-    .hero-inner > .hero-footer   { animation-delay: 0.75s; }
-
-    .section-inner {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-    .section-inner.revealed {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ───────── NAV ───────── */
-    nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 0 2rem;
-      z-index: 100;
-      background: rgba(10, 10, 15, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .nav-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.875rem 0;
-    }
-
-    .nav-brand {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--muted);
-      text-decoration: none;
-      letter-spacing: 0.02em;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.75rem;
-      align-items: center;
-    }
-
-    .nav-links a {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .nav-links a:hover { color: var(--primary); }
-
-    /* ───────── HERO ───────── */
-    .hero {
-      min-height: 85vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6rem 2rem 4rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-shimmer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 60%;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-      animation: cometSweep 4.5s ease-in-out infinite;
-      z-index: 1;
+    /* Home page additions on top of style.css */
+    .home-hero {
+      padding: 8rem 0 4rem;
     }
 
     .hero-inner {
-      width: 100%;
-      max-width: 960px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 2rem;
+      gap: 1.5rem;
     }
 
     .badge {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--mono);
       font-size: 0.8125rem;
       font-weight: 500;
       color: var(--muted);
@@ -162,7 +28,6 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.375rem 0.75rem;
-      width: fit-content;
       letter-spacing: 0.02em;
     }
 
@@ -176,31 +41,19 @@
       vertical-align: middle;
     }
 
-    h1 {
-      font-size: 4rem;
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .home-hero h1 {
+      font-size: 3.75rem;
       font-weight: 500;
-      line-height: 1.08;
-      letter-spacing: -0.055em;
-      position: relative;
-      display: inline-block;
+      line-height: 1.05;
+      letter-spacing: -0.05em;
     }
 
-    .heading-shimmer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 40%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-      animation: textShimmer 5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    h1 .accent { color: var(--accent); }
+    .home-hero h1 .accent { color: var(--accent); }
 
     .hero-sub {
       font-size: 1.0625rem;
-      font-weight: 400;
       line-height: 1.65;
       color: var(--secondary);
       max-width: 580px;
@@ -216,16 +69,9 @@
       font-size: 0.8125rem;
       font-weight: 500;
       color: var(--muted);
-      background: transparent;
       border: 1px solid var(--border-subtle);
       border-radius: 6px;
       padding: 0.4375rem 0.875rem;
-      transition: border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .pill:hover {
-      border-color: var(--accent);
-      color: var(--accent-hover);
     }
 
     .actions {
@@ -234,42 +80,27 @@
       flex-wrap: wrap;
     }
 
+    .btn-primary,
+    .btn-ghost {
+      border-radius: 6px;
+      padding: 0.6875rem 1.75rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 0.6875rem 1.75rem;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      opacity: 0.85;
-      transition: opacity 0.2s ease, background 0.2s ease, transform 0.15s ease;
-      text-decoration: none;
-      display: inline-block;
     }
 
-    .btn-primary:hover {
-      opacity: 1;
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { background: var(--accent-hover); }
 
     .btn-ghost {
-      background: transparent;
       color: var(--secondary);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.6875rem 1.75rem;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-      text-decoration: none;
-      display: inline-block;
     }
 
     .btn-ghost:hover {
@@ -278,162 +109,129 @@
       border-color: rgba(255,255,255,0.14);
     }
 
-    .hero-footer {
-      display: flex;
-      gap: 1.5rem;
-      align-items: center;
-      margin-top: 0.5rem;
-    }
+    section[id] { scroll-margin-top: 5rem; }
 
-    .footer-link {
-      position: relative;
-      text-decoration: none;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .footer-link::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 100%;
-      height: 1px;
-      background: currentColor;
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.3s ease;
-    }
-
-    .footer-link:hover {
-      color: var(--accent-hover);
-    }
-
-    .footer-link:hover::after {
-      transform: scaleX(1);
-    }
-
-    /* ───────── SECTION COMMON ───────── */
-    section {
-      padding: 5rem 2rem;
-    }
-
-    .section-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 3rem;
-    }
+    .home-section { padding: 4rem 0 0; }
 
     .section-header {
       display: flex;
       align-items: baseline;
       gap: 1rem;
+      margin-bottom: 1.5rem;
     }
 
     .section-number {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--mono);
       font-size: 0.8125rem;
       font-weight: 500;
       color: var(--accent);
     }
 
-    h2 {
+    .home-section h2 {
       font-size: 1.75rem;
       font-weight: 500;
       letter-spacing: -0.03em;
     }
 
-    /* ───────── PROJECTS ───────── */
-    .projects-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .project-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem 1.75rem;
-      transition: border-color 0.2s ease, background 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .project-card:hover {
-      border-color: rgba(255,255,255,0.12);
-      background: var(--elevated);
-    }
-
-    .project-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+    /* Featured cards: the whole card is a link */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 1rem;
     }
 
-    .project-title {
-      font-size: 1.125rem;
-      font-weight: 500;
-      color: var(--primary);
+    .featured-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
       text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .project-title:hover { color: var(--accent-hover); }
-
-    .project-arrow {
-      color: var(--muted);
-      font-size: 1.125rem;
-      flex-shrink: 0;
-      margin-top: 0.125rem;
+    .featured-card:hover {
+      border-color: rgba(255,255,255,0.16);
+      background: var(--elevated);
     }
 
-    .project-desc {
-      font-size: 0.9375rem;
-      font-weight: 400;
+    .featured-card h3 {
+      font-size: 1.0625rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--primary);
+    }
+
+    .featured-card .card-arrow {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--subtle);
+      margin-left: auto;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .featured-card p {
+      font-size: 0.9063rem;
       line-height: 1.6;
       color: var(--muted);
     }
 
-    .project-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
+    .featured-card .tags { margin-top: auto; padding-top: 0.25rem; }
 
-    .project-tag {
+    /* Other work */
+    .other-work { margin-top: 3rem; }
+
+    .other-work h3 {
+      font-family: var(--mono);
       font-size: 0.75rem;
       font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--subtle);
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 0.25rem 0.625rem;
+      margin-bottom: 0.75rem;
     }
 
-    /* ───────── CAPSTONE DIAGRAM ───────── */
-    .diagram-wrapper {
-      background: rgba(0,0,0,0.3);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem;
-      margin-top: 0.25rem;
-      overflow-x: auto;
+    .other-list {
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .diagram-wrapper svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-width: 700px;
-      margin: 0 auto;
+    .other-list li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.9375rem;
+      line-height: 1.5;
     }
 
-    /* ───────── EXPERIENCE ───────── */
+    .other-list a {
+      color: var(--secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .other-list a:hover { color: var(--accent-hover); }
+
+    .other-list .ow-name { color: var(--secondary); }
+
+    .other-list .ow-meta {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--subtle);
+      white-space: nowrap;
+    }
+
+    /* Experience (kept as on the old home page) */
     .experience-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -460,7 +258,6 @@
 
     .exp-org {
       font-size: 0.9375rem;
-      font-weight: 400;
       color: var(--secondary);
     }
 
@@ -473,7 +270,6 @@
 
     .exp-desc {
       font-size: 0.9375rem;
-      font-weight: 400;
       line-height: 1.6;
       color: var(--muted);
     }
@@ -495,7 +291,7 @@
       padding: 0.25rem 0.625rem;
     }
 
-    /* ───────── CERT + EDU ───────── */
+    /* Credentials (kept as on the old home page) */
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -531,144 +327,90 @@
       text-decoration: none;
     }
 
-    .meta-title a:hover {
-      color: var(--accent-hover);
-    }
+    .meta-title a:hover { color: var(--accent-hover); }
 
     .meta-sub {
       font-size: 0.875rem;
-      font-weight: 400;
       color: var(--muted);
     }
 
-    /* ───────── LEARN ───────── */
-    .learn-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem 1.75rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
+    .verify-link {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+      margin-top: 0.25rem;
+      display: inline-block;
     }
 
-    .learn-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
+    .verify-link:hover { color: var(--accent-hover); }
+
+    /* Contact */
+    .contact-list {
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
+      max-width: 560px;
+    }
+
+    .contact-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.875rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .contact-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--subtle);
+      width: 4.5rem;
       flex-shrink: 0;
     }
 
-    .learn-text {
+    .contact-list a {
       font-size: 0.9375rem;
-      font-weight: 400;
-      line-height: 1.6;
       color: var(--secondary);
-    }
-
-    .learn-text strong {
-      font-weight: 500;
-      color: var(--primary);
-    }
-
-    /* ───────── CONTACT ───────── */
-    .contact-links {
-      display: flex;
-      gap: 2rem;
-      flex-wrap: wrap;
-    }
-
-    .contact-links a {
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--muted);
       text-decoration: none;
-      transition: color 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      overflow-wrap: anywhere;
     }
 
-    .contact-links a:hover { color: var(--accent-hover); }
+    .contact-list a:hover { color: var(--accent-hover); }
 
-    .contact-indicator {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--accent);
-    }
+    .home-section:last-of-type { padding-bottom: 3rem; }
 
-    /* ───────── FOOTER ───────── */
-    .site-footer {
-      padding: 2.5rem 2rem;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .footer-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .footer-inner .nav-brand { font-size: 0.75rem; }
-
-    .footer-links {
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    .footer-links a {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--subtle);
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .footer-links a:hover { color: var(--accent-hover); }
-
-    /* ───────── RESPONSIVE ───────── */
-    @media (max-width: 600px) {
-      h1 { font-size: 2.75rem; letter-spacing: -0.04em; }
-      .hero-sub { font-size: 1rem; }
-      .actions { flex-direction: column; }
+    @media (max-width: 720px) {
+      .home-hero { padding: 6.5rem 0 3rem; }
+      .home-hero h1 { font-size: 2.75rem; }
+      .actions { flex-direction: column; align-items: flex-start; }
       .btn-primary, .btn-ghost { text-align: center; }
+      .featured-grid { grid-template-columns: 1fr; }
       .meta-grid { grid-template-columns: 1fr; }
-      .section-inner { gap: 2rem; }
-      section { padding: 3.5rem 1.25rem; }
-      .project-card, .experience-item, .meta-card, .learn-bar { padding: 1.25rem; }
-      nav { padding: 0 1.25rem; }
-      .nav-inner { padding: 0.75rem 0; }
-      .nav-links { gap: 1.25rem; }
-      .hero { padding: 5rem 1.25rem 3rem; }
+      .home-section { padding: 3rem 0 0; }
+      .project-card, .experience-item, .meta-card { padding: 1.25rem; }
+      .experience-item, .meta-card { padding: 1.25rem; }
     }
   </style>
 </head>
 <body>
 
-  <!-- NAV -->
-  <nav>
-    <div class="nav-inner">
-      <a href="#" class="nav-brand">~/portfolio</a>
+  <nav class="site">
+    <div class="wrap nav-bar">
+      <a href="#top" class="nav-brand">~/portfolio</a>
       <div class="nav-links">
         <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
-        <a href="#top">Contact</a>
+        <a href="#contact">Contact</a>
       </div>
     </div>
   </nav>
 
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <div class="hero-shimmer"></div>
-    <div class="hero-inner">
+  <header class="home-hero" id="top">
+    <div class="wrap hero-inner">
       <span class="badge">~/portfolio<span class="cursor"></span></span>
-      <h1>Cudjoe <span class="accent">Quincy</span><div class="heading-shimmer"></div></h1>
+      <h1>Cudjoe <span class="accent">Quincy</span></h1>
       <p class="hero-sub">
         Cloud engineer in Accra. Currently mid-improvement. The failures are deliberate, and I'm writing them down.
       </p>
@@ -681,506 +423,199 @@
       </div>
       <div class="actions">
         <a href="#projects" class="btn-primary">View Projects</a>
-        <a href="#" class="btn-ghost" id="contact-toggle">Contact</a>
-      </div>
-      <div class="hero-footer" style="max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.4s ease; opacity: 0;">
-        <a href="https://github.com/Quincy-000" target="_blank" class="footer-link">GitHub</a>
-        <a href="https://www.linkedin.com/in/quincy-cudjoe" target="_blank" class="footer-link">LinkedIn</a>
-        <a href="mailto:quincycudjoe1@gmail.com" class="footer-link">Email</a>
+        <a href="#contact" class="btn-ghost">Contact</a>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- PROJECTS -->
-  <section id="projects">
-    <div class="section-inner">
-      <div class="section-header">
-        <span class="section-number">01</span>
-        <h2>Projects</h2>
-      </div>
+  <main>
 
-      <div class="projects-grid">
-
-        <!-- Pulse -->
-        <div class="project-card">
-          <div class="project-top">
-            <a href="https://github.com/Quincy-000/k8s-observability-lab" target="_blank" class="project-title">Pulse — Observability &amp; Fault Injection Lab</a>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            A job queue service built to be observed: six Prometheus metrics covering throughput, failures,
-            queue depth and worker state, plus five fault-injection endpoints so failures can be reproduced
-            on demand instead of waited for. The readiness check fails honestly when the worker thread dies
-            rather than reporting healthy. Dockerised, with a long-form README and five incident notes.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span>
-            <span class="project-tag">Prometheus</span>
-            <span class="project-tag">Docker</span>
-            <span class="project-tag">Observability</span>
-            <span class="project-tag">Fault Injection</span>
-          </div>
+    <section id="projects" class="home-section">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="section-number">01</span>
+          <h2>Projects</h2>
         </div>
 
-        <!-- Capstone -->
-        <div class="project-card">
-          <div class="project-top">
-            <span class="project-title">AWS Capstone — Auto-Scaling Web Architecture</span>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Led a 6-person team to deploy a multi-tier architecture on AWS: CloudFront for CDN, ALB for routing,
-            EC2 under an Auto Scaling Group with CloudWatch alarms for CPU-based scaling, and IAM for least-privilege
-            access. Architecture built to handle traffic spikes automatically.
-          </p>
-          <div class="diagram-wrapper">
-            <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;font-size:11px;">
-              <rect x="10" y="10" width="100" height="40" rx="6" fill="none" stroke="#5b6af0" stroke-width="1.5"/>
-              <text x="60" y="35" text-anchor="middle" fill="#5b6af0" font-weight="500" font-size="12">CloudFront</text>
+        <div class="featured-grid">
 
-              <line x1="110" y1="30" x2="155" y2="30" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="152,26 160,30 152,34" fill="rgba(255,255,255,0.15)"/>
+          <a class="featured-card" href="projects/pulse.html">
+            <div class="card-top">
+              <h3>Pulse &mdash; a job queue you can watch break</h3>
+              <span class="card-arrow">↗</span>
+            </div>
+            <p>Kill the worker and the readiness check answers 503. Then the graph shows you why.</p>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">FastAPI</span>
+              <span class="tag">Prometheus</span>
+              <span class="tag">Grafana</span>
+              <span class="tag">Docker</span>
+              <span class="tag">Helm</span>
+              <span class="tag">Kubernetes</span>
+            </div>
+          </a>
 
-              <rect x="160" y="10" width="100" height="40" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="210" y="35" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="12">ALB</text>
+          <a class="featured-card" href="projects/event-ticketing.html">
+            <div class="card-top">
+              <h3>Event Registration &amp; Ticketing</h3>
+              <span class="card-arrow">↗</span>
+            </div>
+            <p>Two people ask for the last seat at the same moment. One gets it.</p>
+            <div class="tags">
+              <span class="tag">AWS Lambda</span>
+              <span class="tag">API Gateway</span>
+              <span class="tag">DynamoDB</span>
+              <span class="tag">Cognito</span>
+              <span class="tag">Terraform</span>
+              <span class="tag">GitHub OIDC</span>
+              <span class="tag">Serverless</span>
+            </div>
+          </a>
 
-              <line x1="260" y1="30" x2="305" y2="18" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="302,14 310,18 302,22" fill="rgba(255,255,255,0.15)"/>
-              <line x1="260" y1="30" x2="305" y2="30" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="302,26 310,30 302,34" fill="rgba(255,255,255,0.15)"/>
-              <line x1="260" y1="30" x2="305" y2="42" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="302,38 310,42 302,46" fill="rgba(255,255,255,0.15)"/>
+          <a class="featured-card" href="projects/accra-rentals.html">
+            <div class="card-top">
+              <h3>Accra Rentals &mdash; Price Predictor</h3>
+              <span class="card-arrow">↗</span>
+            </div>
+            <p>A rent predictor built from 226 scraped Accra listings &mdash; and the bad row cross-validation caught.</p>
+            <div class="tags">
+              <span class="tag">Python</span>
+              <span class="tag">scikit-learn</span>
+              <span class="tag">pandas</span>
+              <span class="tag">Selenium</span>
+              <span class="tag">pytest</span>
+              <span class="tag">GitHub Actions</span>
+            </div>
+          </a>
 
-              <rect x="310" y="5" width="100" height="25" rx="4" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-              <text x="360" y="21" text-anchor="middle" fill="#62666d" font-size="10">EC2 (web)</text>
-              <rect x="310" y="18" width="100" height="25" rx="4" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-              <text x="360" y="34" text-anchor="middle" fill="#62666d" font-size="10">EC2 (web)</text>
-              <rect x="310" y="31" width="100" height="25" rx="4" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-              <text x="360" y="47" text-anchor="middle" fill="#62666d" font-size="10">EC2 (web)</text>
-
-              <rect x="310" y="75" width="100" height="30" rx="6" fill="none" stroke="#8a8f98" stroke-width="1" stroke-dasharray="4,3"/>
-              <text x="360" y="93" text-anchor="middle" fill="#8a8f98" font-size="10">Auto Scaling</text>
-
-              <line x1="410" y1="30" x2="460" y2="30" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="457,26 465,30 457,34" fill="rgba(255,255,255,0.15)"/>
-
-              <rect x="465" y="10" width="100" height="40" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="515" y="35" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="12">RDS</text>
-
-              <!-- CloudWatch -->
-              <rect x="465" y="75" width="100" height="30" rx="6" fill="none" stroke="#62666d" stroke-width="1" stroke-dasharray="3,2"/>
-              <text x="515" y="93" text-anchor="middle" fill="#62666d" font-size="10">CloudWatch</text>
-
-              <line x1="515" y1="70" x2="410" y2="90" stroke="#62666d" stroke-width="1" stroke-dasharray="3,2"/>
-              <polygon points="413,87 410,93 418,90" fill="#62666d"/>
-
-              <line x1="360" y1="56" x2="360" y2="75" stroke="#8a8f98" stroke-width="1" stroke-dasharray="4,3"/>
-              <polygon points="356,72 360,78 364,72" fill="#8a8f98"/>
-
-              <!-- IAM -->
-              <rect x="590" y="75" width="90" height="30" rx="6" fill="none" stroke="#62666d" stroke-width="1" stroke-dasharray="3,2"/>
-              <text x="635" y="93" text-anchor="middle" fill="#62666d" font-size="10">IAM</text>
-
-              <line x1="565" y1="30" x2="635" y2="75" stroke="#62666d" stroke-width="1" stroke-dasharray="3,2"/>
-              <polygon points="632,72 638,78 641,71" fill="#62666d"/>
-            </svg>
-          </div>
-          <div class="project-tags">
-            <span class="project-tag">CloudFront</span>
-            <span class="project-tag">ALB</span>
-            <span class="project-tag">EC2</span>
-            <span class="project-tag">Auto Scaling</span>
-            <span class="project-tag">CloudWatch</span>
-            <span class="project-tag">IAM</span>
-            <span class="project-tag">RDS</span>
-          </div>
         </div>
 
-        <!-- Event Ticketing Capstone (Serverless) -->
-        <div class="project-card">
-          <div class="project-top">
-            <a href="https://github.com/Quincy-000/event-ticketing-capstone" target="_blank" class="project-title">Event Registration &amp; Ticketing — Serverless Capstone</a>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Serverless event registration API replacing a manual Forms-and-Excel workflow — 4 REST endpoints, 2 Lambda
-            functions, 2 DynamoDB tables with 2 GSIs, and Cognito authentication. Race-safe conditional writes guarantee
-            exactly one winner for the last seat. Provisioned with Terraform (58 resources, 2 reusable modules), deployed
-            via keyless GitHub OIDC CI/CD, and backed by a 15-test pytest + moto suite. Live over HTTPS via CloudFront.
-          </p>
-          <div class="diagram-wrapper">
-                        <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture: browser loads the site through CloudFront from S3 and signs in at Cognito; API Gateway routes to two Lambdas; the events Lambda scans Events; the registrations Lambda reads and writes Registrations and updates the seat count in Events; both Lambdas log to CloudWatch, which alarms through SNS to email." style="font-family:'JetBrains Mono',monospace;min-width:740px;max-width:800px;">
-              <g transform="translate(-7,0)">
-                      <rect x="24" y="30" width="130" height="44" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
-                      <text x="89.0" y="49" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Browser</text>
-                      <text x="89.0" y="66" text-anchor="middle" fill="#bcc3ce" font-size="13">user</text>
-                      <rect x="290" y="30" width="130" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="355.0" y="49" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">CloudFront</text>
-                      <text x="355.0" y="66" text-anchor="middle" fill="#bcc3ce" font-size="13">CDN · HTTPS</text>
-                      <rect x="520" y="30" width="120" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="580.0" y="49" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">S3</text>
-                      <text x="580.0" y="66" text-anchor="middle" fill="#bcc3ce" font-size="13">static site</text>
-                      <rect x="24" y="112" width="130" height="44" rx="8" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
-                      <text x="89.0" y="131" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Cognito</text>
-                      <text x="89.0" y="148" text-anchor="middle" fill="#bcc3ce" font-size="13">hosted UI</text>
-                      <path d="M154,52 L281.0,52.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="290,52 281.0,56.0 281.0,48.0" fill="#bcc3ce"/>
-                      <text x="222" y="43" text-anchor="middle" fill="#bcc3ce" font-size="13">HTTPS</text>
-                      <path d="M420,52 L511.0,52.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="520,52 511.0,56.0 511.0,48.0" fill="#bcc3ce"/>
-                      <text x="470" y="43" text-anchor="middle" fill="#bcc3ce" font-size="13">OAC</text>
-                      <path d="M89,74 L89.0,103.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
-                      <polygon points="89,112 85.0,103.0 93.0,103.0" fill="#bcc3ce"/>
-                      <text x="81" y="97" text-anchor="end" fill="#bcc3ce" font-size="13">sign-in</text>
-                      <path d="M140,74 L140,88 L176,88 L176.0,187.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="176,196 172.0,187.0 180.0,187.0" fill="#bcc3ce"/>
-                      <text x="184" y="116" text-anchor="start" fill="#bcc3ce" font-size="13">Bearer id_token</text>
-                      <path d="M50,156 L50.0,187.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
-                      <polygon points="50,196 46.0,187.0 54.0,187.0" fill="#bcc3ce"/>
-                      <text x="58" y="178" text-anchor="start" fill="#bcc3ce" font-size="13">authorizer</text>
-                      <rect x="44" y="196" width="140" height="64" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
-                      <text x="114.0" y="222.0" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">API Gateway</text>
-                      <text x="114.0" y="244.0" text-anchor="middle" fill="#bcc3ce" font-size="13">REST · 4 routes</text>
-                      <rect x="300" y="162" width="176" height="44" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
-                      <text x="388.0" y="181" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Lambda</text>
-                      <text x="388.0" y="198" text-anchor="middle" fill="#bcc3ce" font-size="13">events handler</text>
-                      <rect x="300" y="230" width="176" height="44" rx="8" fill="none" stroke="#5b6af0" stroke-width="1.6"/>
-                      <text x="388.0" y="249" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Lambda</text>
-                      <text x="388.0" y="266" text-anchor="middle" fill="#bcc3ce" font-size="13">registrations handler</text>
-                      <rect x="590" y="162" width="170" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="675.0" y="181" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Events</text>
-                      <text x="675.0" y="198" text-anchor="middle" fill="#bcc3ce" font-size="13">capacity + count</text>
-                      <rect x="590" y="230" width="170" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="675.0" y="249" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Registrations</text>
-                      <text x="675.0" y="266" text-anchor="middle" fill="#bcc3ce" font-size="13">status · email GSI</text>
-                      <path d="M184,212 L291.2512601228404,186.11176479793508" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="300,184 292.2,190.0 290.3,182.2" fill="#bcc3ce"/>
-                      <path d="M184,244 L291.02132704419313,251.3807811754616" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="300,252 290.7,255.4 291.3,247.4" fill="#bcc3ce"/>
-                      <path d="M476,184 L581.0,184.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="590,184 581.0,188.0 581.0,180.0" fill="#bcc3ce"/>
-                      <text x="533" y="176" text-anchor="middle" fill="#bcc3ce" font-size="13">scan</text>
-                      <path d="M476,252 L581.0,252.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="590,252 581.0,256.0 581.0,248.0" fill="#bcc3ce"/>
-                      <text x="533" y="268" text-anchor="middle" fill="#bcc3ce" font-size="13">read / write</text>
-                      <path d="M476,240 L496,240 L496,198 L581.0,198.0" fill="none" stroke="#bcc3ce" stroke-width="1.6"/>
-                      <polygon points="590,198 581.0,202.0 581.0,194.0" fill="#bcc3ce"/>
-                      <text x="502" y="221" text-anchor="start" fill="#bcc3ce" font-size="13">seat count</text>
-                      <rect x="300" y="340" width="150" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="375.0" y="359" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">CloudWatch</text>
-                      <text x="375.0" y="376" text-anchor="middle" fill="#bcc3ce" font-size="13">logs · alarms</text>
-                      <rect x="506" y="340" width="110" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="561.0" y="359" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">SNS</text>
-                      <text x="561.0" y="376" text-anchor="middle" fill="#bcc3ce" font-size="13">alarm topic</text>
-                      <rect x="670" y="340" width="120" height="44" rx="8" fill="none" stroke="#9aa1ad" stroke-width="1.6"/>
-                      <text x="730.0" y="359" text-anchor="middle" fill="#f7f8f8" font-size="15" font-weight="500">Email</text>
-                      <text x="730.0" y="376" text-anchor="middle" fill="#bcc3ce" font-size="13">operator</text>
-                      <path d="M375,274 L375.0,331.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
-                      <polygon points="375,340 371.0,331.0 379.0,331.0" fill="#bcc3ce"/>
-                      <text x="383" y="300" text-anchor="start" fill="#bcc3ce" font-size="13">logs</text>
-                      <text x="383" y="316" text-anchor="start" fill="#bcc3ce" font-size="13">both Lambdas</text>
-                      <path d="M450,362 L497.0,362.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
-                      <polygon points="506,362 497.0,366.0 497.0,358.0" fill="#bcc3ce"/>
-                      <text x="478" y="352" text-anchor="middle" fill="#bcc3ce" font-size="13">alarm</text>
-                      <path d="M616,362 L661.0,362.0" fill="none" stroke="#bcc3ce" stroke-width="1.6" stroke-dasharray="5,4"/>
-                      <polygon points="670,362 661.0,366.0 661.0,358.0" fill="#bcc3ce"/>
-                      <text x="643" y="352" text-anchor="middle" fill="#bcc3ce" font-size="13">email</text>
-                      </g>
-            </svg>
-          </div>
-          <div class="project-tags">
-            <span class="project-tag">AWS Lambda</span>
-            <span class="project-tag">API Gateway</span>
-            <span class="project-tag">DynamoDB</span>
-            <span class="project-tag">Cognito</span>
-            <span class="project-tag">Terraform</span>
-            <span class="project-tag">GitHub OIDC</span>
-            <span class="project-tag">Serverless</span>
-          </div>
-        </div>
-
-        <!-- Accra Rentals ML -->
-        <div class="project-card">
-          <div class="project-top">
-            <a href="https://github.com/Quincy-000/accra-rentals-predictor" target="_blank" class="project-title">Accra Rentals — Price Predictor</a>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            End-to-end data project on real Ghana listings: a Selenium scraper pulled 226 live MeQasa apartments, and a
-            cleaning pipeline handled the mess — monthly-only filter, neighbourhood spelling merges, outlier guard.
-            Cross-validation caught a data bug a single split missed (one listing had 9000 in both the price and baths
-            fields, sending one CV fold's R² deeply negative) — now a permanent regression test. Linear regression beat
-            RandomForest and GradientBoosting on the hold-out (R² 0.666) and was the steadiest across 5-fold CV.
-            58 tests, green on GitHub Actions — pytest runs the checks and model/train.py reproduces the scores.
-          </p>
-          <div class="diagram-wrapper">
-            <svg viewBox="0 0 817 150" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;font-size:11px;">
-              <!-- Row: MeQasa -> scraper -> clean -> model -> tests/CI -->
-              <rect x="12.0" y="50" width="115.8" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="69.9" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">MeQasa</text>
-              <text x="69.9" y="87" text-anchor="middle" fill="#62666d" font-size="9">226 live listings</text>
-              <line x1="127.8" y1="73" x2="151.8" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="148.8,69 156.8,73 148.8,77" fill="rgba(255,255,255,0.15)"/>
-              <rect x="159.8" y="50" width="137.4" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="228.5" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Selenium</text>
-              <text x="228.5" y="87" text-anchor="middle" fill="#62666d" font-size="9">fixture-tested parser</text>
-              <line x1="297.2" y1="73" x2="321.2" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="318.2,69 326.2,73 318.2,77" fill="rgba(255,255,255,0.15)"/>
-              <rect x="329.2" y="50" width="137.4" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="397.9" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">Cleaning</text>
-              <text x="397.9" y="87" text-anchor="middle" fill="#62666d" font-size="9">baths=9000 bug caught</text>
-              <line x1="466.6" y1="73" x2="490.6" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="487.6,69 495.6,73 487.6,77" fill="rgba(255,255,255,0.15)"/>
-              <rect x="498.6" y="50" width="136.2" height="46" rx="6" fill="none" stroke="#5b6af0" stroke-width="1.5"/>
-              <text x="566.7" y="72" text-anchor="middle" fill="#5b6af0" font-weight="500" font-size="11">Linear Regression</text>
-              <text x="566.7" y="87" text-anchor="middle" fill="#62666d" font-size="9">R² 0.666 · winner</text>
-              <line x1="634.8" y1="73" x2="658.8" y2="73" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <polygon points="655.8,69 663.8,73 655.8,77" fill="rgba(255,255,255,0.15)"/>
-              <rect x="666.8" y="50" width="137.4" height="46" rx="6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-              <text x="735.5" y="72" text-anchor="middle" fill="#8a8f98" font-weight="500" font-size="11">pytest + CI</text>
-              <text x="735.5" y="87" text-anchor="middle" fill="#62666d" font-size="9">58 tests · GH Actions</text>
-            </svg>
-          </div>
-          <div class="project-tags">
-            <span class="project-tag">Python</span>
-            <span class="project-tag">Selenium</span>
-            <span class="project-tag">pandas</span>
-            <span class="project-tag">scikit-learn</span>
-            <span class="project-tag">GitHub Actions</span>
-            <span class="project-tag">pytest</span>
-          </div>
-        </div>
-
-        <!-- K8s Article -->
-        <div class="project-card">
-          <div class="project-top">
-            <a href="https://medium.com/p/489c42d40bfe" target="_blank" class="project-title">I Killed My App on Purpose: Here's What Kubernetes Did About It</a>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Technical article walking through Kubernetes self-healing in practice — pod crashes, Deployment
-            reconciliation, and how K8s restores desired state automatically. Published on Medium.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Kubernetes</span>
-            <span class="project-tag">Docker</span>
-            <span class="project-tag">Technical Writing</span>
-          </div>
-        </div>
-
-        <!-- Terraform -->
-        <div class="project-card">
-          <div class="project-top">
-            <span class="project-title">Terraform IaC — Remote State Backend</span>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Provisioned AWS infrastructure using Terraform with remote state management via S3 backend and
-            DynamoDB state locking. Full init/plan/apply/destroy lifecycle — production-adjacent IaC practices.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Terraform</span>
-            <span class="project-tag">S3</span>
-            <span class="project-tag">DynamoDB</span>
-            <span class="project-tag">IaC</span>
-          </div>
-        </div>
-
-        <!-- Docker Security -->
-        <div class="project-card">
-          <div class="project-top">
-            <span class="project-title">Docker Security — CVE Scanning with Docker Scout</span>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Scanned container images for vulnerabilities using Docker Scout, implemented distroless base images
-            to reduce attack surface, and validated CVE remediation strategies.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Docker</span>
-            <span class="project-tag">Container Security</span>
-            <span class="project-tag">Docker Scout</span>
-          </div>
-        </div>
-
-        <!-- Habit Tracker -->
-        <div class="project-card">
-          <div class="project-top">
-            <a href="https://github.com/Quincy-000/habit-tracker" target="_blank" class="project-title">Habit Tracker — CI/CD Pipeline</a>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Full CI/CD pipeline for a containerised Flask habit tracker. GitHub push triggers pytest (15 tests),
-            Docker build, Trivy vulnerability scan (hard gate on fixable HIGH/CRITICAL CVEs),
-            and deploy to ECS Fargate behind an ALB with a manual approval gate.
-            The app itself runs on PostgreSQL with hand-written SQL — constraints, a window function
-            for streak calculation and a join for the weekly grid — and the tests exercise a disposable
-            test database rather than mocks. Infrastructure torn down after demo to avoid cost — GitHub
-            repo is the permanent record.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Flask</span>
-            <span class="project-tag">Docker</span>
-            <span class="project-tag">ECS Fargate</span>
-            <span class="project-tag">CodePipeline</span>
-            <span class="project-tag">Trivy</span>
-            <span class="project-tag">CI/CD</span>
-          </div>
-        </div>
-
-        <!-- Check-in Bot -->
-        <div class="project-card">
-          <div class="project-top">
-            <span class="project-title">Daily Check-in Bot</span>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Automated accountability bot that runs daily prompts and logs responses via Hermes Agent cron.
-            Orchestrates a 4-question check-in across sleep, learning, building, and energy.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Automation</span>
-            <span class="project-tag">Cron</span>
-            <span class="project-tag">Python</span>
-          </div>
-        </div>
-
-        <!-- System Info Script -->
-        <div class="project-card">
-          <div class="project-top">
-            <a href="https://github.com/Quincy-000/week1-system-info" target="_blank" class="project-title">System Info Script</a>
-            <span class="project-arrow">↗</span>
-          </div>
-          <p class="project-desc">
-            Python CLI tool that displays system information — current user, hostname, working directory,
-            disk usage in GB, and current date/time. Uses os, socket, shutil, and datetime modules.
-          </p>
-          <div class="project-tags">
-            <span class="project-tag">Python</span>
-            <span class="project-tag">CLI</span>
-            <span class="project-tag">WSL</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- EXPERIENCE -->
-  <section id="experience">
-    <div class="section-inner">
-      <div class="section-header">
-        <span class="section-number">02</span>
-        <h2>Experience</h2>
-      </div>
-
-      <div class="experience-item">
-        <div class="exp-header">
-          <div>
-            <span class="exp-title">Cloud Engineering Fellow</span>
-            <span class="exp-org"> · Azubi Africa</span>
-          </div>
-          <span class="exp-date">May 2026 — Aug 2026</span>
-        </div>
-        <p class="exp-desc">
-          Cloud engineering fellowship covering AWS architecture, infrastructure as code with Terraform,
-          containerisation with Docker and Kubernetes, and Azure AI fundamentals. Led a 6-person capstone
-          project deploying a production-adjacent multi-tier architecture on AWS. Configured and hosted
-          a static website on S3 with bucket policies and IAM access controls.
-        </p>
-        <div class="exp-tags">
-          <span class="exp-tag">AWS</span>
-          <span class="exp-tag">Terraform</span>
-          <span class="exp-tag">Docker</span>
-          <span class="exp-tag">Kubernetes</span>
-          <span class="exp-tag">Azure AI</span>
+        <div class="other-work">
+          <h3>Other work</h3>
+          <ul class="other-list">
+            <li>
+              <span class="ow-name">AWS Capstone &mdash; Auto-Scaling Web Architecture</span>
+              <span class="ow-meta">team of six</span>
+            </li>
+            <li>
+              <a href="https://github.com/Quincy-000/habit-tracker" target="_blank" rel="noopener">Habit Tracker &mdash; CI/CD Pipeline</a>
+            </li>
+            <li>
+              <a href="https://medium.com/p/489c42d40bfe" target="_blank" rel="noopener">I Killed My App on Purpose: Here's What Kubernetes Did About It</a>
+            </li>
+            <li>
+              <span class="ow-name">Terraform IaC &mdash; Remote State Backend</span>
+            </li>
+            <li>
+              <span class="ow-name">Docker Security &mdash; CVE Scanning with Docker Scout</span>
+            </li>
+          </ul>
         </div>
       </div>
+    </section>
 
-    </div>
-  </section>
+    <section id="experience" class="home-section">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="section-number">02</span>
+          <h2>Experience</h2>
+        </div>
 
-  <!-- CERT + EDU -->
-  <section id="credentials">
-    <div class="section-inner">
-      <div class="section-header">
-        <span class="section-number">03</span>
-        <h2>Credentials</h2>
-      </div>
-
-      <div class="meta-grid">
-        <div class="meta-card">
-          <span class="meta-label">Certification</span>
-          <span class="meta-title"><a href="https://www.credly.com/badges/9a82ec6a-7959-41f6-a875-5351e56897ac/public_url" target="_blank" rel="noopener">AWS Certified Cloud Practitioner</a></span>
-          <span class="meta-sub">AWS · Oct 2026</span>
-          <a href="https://www.credly.com/badges/9a82ec6a-7959-41f6-a875-5351e56897ac/public_url" target="_blank" rel="noopener" style="font-size:0.8125rem;font-weight:500;color:var(--accent);text-decoration:none;margin-top:0.25rem;display:inline-block;">Verify on Credly ↗</a>
-        </div>
-        <div class="meta-card">
-          <span class="meta-label">Certification</span>
-          <span class="meta-title"><a href="https://learn.microsoft.com/en-gb/users/QuincyCudjoe-4713/credentials/3CF867CD2B6FD35D" target="_blank" rel="noopener">Microsoft Certified: Azure AI Fundamentals</a></span>
-          <span class="meta-sub">Microsoft · 2026</span>
-        </div>
-        <div class="meta-card">
-          <span class="meta-label">Certification</span>
-          <span class="meta-title">AWS Cloud Essentials Knowledge Badge</span>
-          <span class="meta-sub">AWS · 2026</span>
-          <a href="https://www.credly.com/badges/b89b6564-a317-48f0-89ad-28c7dd4a7ae4/public_url" target="_blank" style="font-size:0.8125rem;font-weight:500;color:var(--accent);text-decoration:none;margin-top:0.25rem;display:inline-block;">Verify on Credly ↗</a>
-        </div>
-        <div class="meta-card">
-          <span class="meta-label">Certification</span>
-          <span class="meta-title">Amazon Q Developer Fundamentals</span>
-          <span class="meta-sub">AWS · Jul 2026</span>
-          <a href="https://www.credly.com/badges/348f73f3-7b1a-482b-86aa-5605fffae531/public_url" target="_blank" style="font-size:0.8125rem;font-weight:500;color:var(--accent);text-decoration:none;margin-top:0.25rem;display:inline-block;">Verify on Credly ↗</a>
-        </div>
-        <div class="meta-card">
-          <span class="meta-label">Education</span>
-          <span class="meta-title">BSc Computer Science</span>
-          <span class="meta-sub">Ghana</span>
+        <div class="experience-item">
+          <div class="exp-header">
+            <div>
+              <span class="exp-title">Cloud Engineering Fellow</span>
+              <span class="exp-org"> &middot; Azubi Africa</span>
+            </div>
+            <span class="exp-date">May 2026 &mdash; Aug 2026</span>
+          </div>
+          <p class="exp-desc">
+            Cloud engineering fellowship covering AWS architecture, infrastructure as code with Terraform,
+            containerisation with Docker and Kubernetes, and Azure AI fundamentals. Led a 6-person capstone
+            project deploying a production-adjacent multi-tier architecture on AWS. Configured and hosted
+            a static website on S3 with bucket policies and IAM access controls.
+          </p>
+          <div class="exp-tags">
+            <span class="exp-tag">AWS</span>
+            <span class="exp-tag">Terraform</span>
+            <span class="exp-tag">Docker</span>
+            <span class="exp-tag">Kubernetes</span>
+            <span class="exp-tag">Azure AI</span>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <span class="nav-brand">~/portfolio</span>
-      <div class="footer-links">
-        <a href="#top">Back to top</a>
+    <section id="credentials" class="home-section">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="section-number">03</span>
+          <h2>Credentials</h2>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-card">
+            <span class="meta-label">Certification</span>
+            <span class="meta-title"><a href="https://www.credly.com/badges/9a82ec6a-7959-41f6-a875-5351e56897ac/public_url" target="_blank" rel="noopener">AWS Certified Cloud Practitioner</a></span>
+            <span class="meta-sub">AWS &middot; Oct 2026</span>
+            <a href="https://www.credly.com/badges/9a82ec6a-7959-41f6-a875-5351e56897ac/public_url" target="_blank" rel="noopener" class="verify-link">Verify on Credly ↗</a>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Certification</span>
+            <span class="meta-title"><a href="https://learn.microsoft.com/en-gb/users/QuincyCudjoe-4713/credentials/3CF867CD2B6FD35D" target="_blank" rel="noopener">Microsoft Certified: Azure AI Fundamentals</a></span>
+            <span class="meta-sub">Microsoft &middot; 2026</span>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Certification</span>
+            <span class="meta-title">AWS Cloud Essentials Knowledge Badge</span>
+            <span class="meta-sub">AWS &middot; 2026</span>
+            <a href="https://www.credly.com/badges/b89b6564-a317-48f0-89ad-28c7dd4a7ae4/public_url" target="_blank" rel="noopener" class="verify-link">Verify on Credly ↗</a>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Certification</span>
+            <span class="meta-title">Amazon Q Developer Fundamentals</span>
+            <span class="meta-sub">AWS &middot; Jul 2026</span>
+            <a href="https://www.credly.com/badges/348f73f3-7b1a-482b-86aa-5605fffae531/public_url" target="_blank" rel="noopener" class="verify-link">Verify on Credly ↗</a>
+          </div>
+          <div class="meta-card">
+            <span class="meta-label">Education</span>
+            <span class="meta-title">BSc Computer Science</span>
+            <span class="meta-sub">Ghana</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <section id="contact" class="home-section">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="section-number">04</span>
+          <h2>Contact</h2>
+        </div>
+
+        <ul class="contact-list">
+          <li>
+            <span class="contact-label">Email</span>
+            <a href="mailto:quincycudjoe1@gmail.com">quincycudjoe1@gmail.com</a>
+          </li>
+          <li>
+            <span class="contact-label">LinkedIn</span>
+            <a href="https://www.linkedin.com/in/quincy-cudjoe" target="_blank" rel="noopener">linkedin.com/in/quincy-cudjoe</a>
+          </li>
+          <li>
+            <span class="contact-label">GitHub</span>
+            <a href="https://github.com/Quincy-000" target="_blank" rel="noopener">github.com/Quincy-000</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap site-footer">
+    <a href="#top">Back to top ↑</a>
   </footer>
-
-  <!-- SCROLL REVEAL -->
-  <script>
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.section-inner').forEach(el => observer.observe(el));
-
-    const contactBtn = document.getElementById('contact-toggle');
-    const heroFooter = document.querySelector('.hero-footer');
-
-    if (contactBtn && heroFooter) {
-      contactBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const isOpen = heroFooter.style.maxHeight !== '0px' && heroFooter.style.maxHeight !== '';
-        if (isOpen) {
-          heroFooter.style.maxHeight = '0';
-          heroFooter.style.opacity = '0';
-        } else {
-          heroFooter.style.maxHeight = '60px';
-          heroFooter.style.opacity = '1';
-        }
-      });
-    }
-  </script>
 
 </body>
 </html>
