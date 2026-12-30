@@ -9,7 +9,7 @@
   <style>
     /* Home page additions on top of style.css */
     .home-hero {
-      padding: 8rem 0 4rem;
+      padding: 8rem 0 2rem;
     }
 
     .hero-inner {
@@ -112,6 +112,7 @@
     section[id] { scroll-margin-top: 5rem; }
 
     .home-section { padding: 4rem 0 0; }
+    #projects.home-section { padding-top: 2rem; }
 
     .section-header {
       display: flex;
@@ -382,13 +383,14 @@
     .home-section:last-of-type { padding-bottom: 3rem; }
 
     @media (max-width: 720px) {
-      .home-hero { padding: 6.5rem 0 3rem; }
+      .home-hero { padding: 6.5rem 0 1.5rem; }
       .home-hero h1 { font-size: 2.75rem; }
       .actions { flex-direction: column; align-items: flex-start; }
       .btn-primary, .btn-ghost { text-align: center; }
       .featured-grid { grid-template-columns: 1fr; }
       .meta-grid { grid-template-columns: 1fr; }
       .home-section { padding: 3rem 0 0; }
+      #projects.home-section { padding-top: 1.5rem; }
       .project-card, .experience-item, .meta-card { padding: 1.25rem; }
       .experience-item, .meta-card { padding: 1.25rem; }
     }
@@ -422,8 +424,7 @@
         <span class="pill">Python</span>
       </div>
       <div class="actions">
-        <a href="#projects" class="btn-primary">View Projects</a>
-        <a href="#contact" class="btn-ghost">Contact</a>
+        <a href="#contact" class="btn-primary">Contact</a>
       </div>
     </div>
   </header>
@@ -496,7 +497,9 @@
           <ul class="other-list">
             <li>
               <span class="ow-name">AWS Capstone &mdash; Auto-Scaling Web Architecture</span>
-              <span class="ow-meta">team of six</span>
+            </li>
+            <li>
+              <a href="https://github.com/Quincy-000/agent-injection-eval" target="_blank" rel="noopener">Injection resistance, measured &mdash; scored test bed for a tool-using customer-support agent</a>
             </li>
             <li>
               <a href="https://github.com/Quincy-000/habit-tracker" target="_blank" rel="noopener">Habit Tracker &mdash; CI/CD Pipeline</a>
