@@ -21,7 +21,7 @@
       <div class="nav-links">
         <a href="../index.html#projects">Projects</a>
         <a href="../index.html#experience">Experience</a>
-        <a href="mailto:quincycudjoe1@gmail.com">Contact</a>
+        <a href="../index.html#contact">Contact</a>
       </div>
     </div>
   </nav>
@@ -31,7 +31,7 @@
       <a href="../index.html#projects" class="back">&larr; All projects</a>
       <p class="kicker">Sep&ndash;Oct 2026</p>
       <h1>Pulse &mdash; a job queue you can watch break</h1>
-      <p class="lede">Kill the worker and the readiness check answers 503. Then the graph shows you why.</p>
+      <p class="lede">I broke it on purpose. One failure never showed up on the graph.</p>
       <div class="tags">
         <span class="tag">Python</span>
         <span class="tag">FastAPI</span>
@@ -166,14 +166,7 @@
     <section id="broke">
       <h2>What broke</h2>
       <p>On 18 October I ran <code>/fault/memory?mb=200</code> against the deployed pod. It holds
-      200 MB inside the process, and the pod went unresponsive. This is what the Memory panel
-      recorded:</p>
-
-      <figure class="fig-narrow">
-        <img src="../assets/pulse/memory-gap.jpg?v=3" alt="Grafana Memory panel showing the process resident memory flat at about 36 MiB with a gap in the line between 22:03 and 22:04" loading="lazy">
-        <figcaption>The line never climbs toward the 256Mi limit. It sits at 36&ndash;47 MiB, stops
-        for a minute and a half, and starts again. Prometheus couldn't scrape the unresponsive process, so the spike was never recorded.</figcaption>
-      </figure>
+      200 MB inside the process, and the pod went unresponsive.</p>
 
       <p>The cluster recorded restarts 8 &rarr; 11, fifteen failed scrapes in fifteen minutes, and
       <strong>exit code 0, Reason Completed</strong> &mdash; not an OOM kill. The cause was the
@@ -182,11 +175,10 @@
       one; and every restart reset the counters the incident depended on.</p>
 
       <p>Liveness is now <code>timeoutSeconds: 3</code>; readiness stays at 1 s, since failing
-      readiness only removes traffic. The same 200 MB fault gave <strong>one</strong> restart
-      instead of three &mdash; readiness pulled the pod out before liveness reached three strikes.
-      It helped, not cured: at 200 MB on a 4.8 GiB host with swap full, the process stops answering
-      for longer than 30 seconds. That residual is host memory, not probe tuning, and I recorded it
-      as such.</p>
+      readiness only removes traffic. Re-running the 200 MB fault gave <strong>one</strong> restart
+      instead of three. I can't credit that to the timeout alone, because I had also warmed the cluster
+      and closed VS Code to free memory. The pod still restarted once; my incident note puts that down
+      to memory pressure on a 4.8 GiB host with swap full.</p>
 
       <p>The lesson: <strong>a self-instrumented process cannot report its own death.</strong> Every
       metric here is served by the process being killed &mdash; which is why production stacks keep
@@ -202,9 +194,9 @@
         <li><strong>Probes:</strong> worker thread dead &rarr; <code>/healthz</code> 200 and
         <code>/readyz</code> 503, checked against the running service.</li>
         <li><strong>Chart:</strong> <code>helm lint</code> clean, <code>helm template</code> read
-        line by line, <code>helm install</code> on minikube v1.35.1, <code>helm test</code> passed.</li>
-        <li><strong>Incidents:</strong> five written up in <code>docs/incidents/</code>, each from a
-        real run with screenshots before and after.</li>
+        line by line, <code>helm install</code> on minikube (Kubernetes v1.35.1), <code>helm test</code> passed.</li>
+        <li><strong>Incidents:</strong> five written up in <code>docs/incidents/</code>. Screenshot
+        coverage varies.</li>
       </ul>
 
       <figure class="fig-baseline">

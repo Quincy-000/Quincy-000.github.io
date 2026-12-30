@@ -21,7 +21,7 @@
       <div class="nav-links">
         <a href="../index.html#projects">Projects</a>
         <a href="../index.html#experience">Experience</a>
-        <a href="mailto:quincycudjoe1@gmail.com">Contact</a>
+        <a href="../index.html#contact">Contact</a>
       </div>
     </div>
   </nav>
@@ -50,7 +50,7 @@
     <section id="summary">
       <p class="summary">Event Registration &amp; Ticketing is a serverless sign-up API: four REST endpoints on API
       Gateway, two Python Lambdas, two DynamoDB tables with two GSIs, Cognito sign-in and CloudFront for HTTPS.
-      It replaces a Microsoft Forms and Excel workflow where a person copied every name into a sheet by hand.
+      It was built to replace a Microsoft Forms and Excel process in which every name was copied into a sheet by hand.
       The hard part is one number, <code>registeredCount</code>: two requests can arrive for the last seat at
       the same moment, and only one may get it.</p>
       <span class="read-time">5 min read</span>
@@ -58,7 +58,7 @@
 
     <section id="problem">
       <h2>The problem</h2>
-      <p>Organizers collected registrations through Microsoft Forms and copied them into Excel by hand.
+      <p>Organisers collected registrations through Microsoft Forms and copied them into Excel by hand.
       Nothing checked capacity, so an event could be oversold; nothing checked duplicates either. Every
       registration and cancellation was manual, and there was no live seat counter.</p>
       <p>Moving the form to a database is not the interesting part. The counter and the registration have to
