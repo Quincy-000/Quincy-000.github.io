@@ -18,6 +18,12 @@
   var bandW = 0;
   var bandH = 0;
 
+  // Shooting star: home page only.
+  var shootEnabled = !half;
+  var shoot = null;
+  var shootAt = performance.now() + 4000;
+  var hiddenAt = 0;
+
   function makeStars() {
     var isPhone = width < 640;
     var density = half ? 0.5 : 1;
@@ -94,7 +100,54 @@
     ctx.drawImage(bandLayer, -bandPad + dx, -bandPad + dy, bandW, bandH);
   }
 
-  function draw(time, isStatic) {
+  function startShoot(now) {
+    var isPhone = width < 640;
+    var len = (isPhone ? 0.38 : 0.55) * Math.min(width, height);
+    var ang = 0.56;
+    var dx = Math.cos(ang) * len;
+    var dy = Math.sin(ang) * len;
+    var maxX = width * 0.55 - dx;
+    var x = 4 + Math.random() * Math.max(0, maxX - 8);
+    var maxY = Math.min(height * 0.35, height - dy - 12);
+    var y = 8 + Math.random() * Math.max(0, maxY - 16);
+    shoot = { start: now, duration: 1000, x: x, y: y, dx: dx, dy: dy, len: len };
+  }
+
+  function drawShoot(now, isStatic) {
+    if (!shoot || isStatic) return;
+    var p = (now - shoot.start) / shoot.duration;
+    if (p <= 0 || p >= 1) return;
+    var isPhone = width < 640;
+    var alpha = Math.pow(Math.sin(Math.PI * p), 0.75);
+    var hx = shoot.x + shoot.dx * p;
+    var hy = shoot.y + shoot.dy * p;
+    var tail = Math.min(shoot.len * 0.4, isPhone ? 34 : 82);
+    var ux = shoot.dx / shoot.len;
+    var uy = shoot.dy / shoot.len;
+    var tx = hx - ux * tail;
+    var ty = hy - uy * tail;
+    var g = ctx.createLinearGradient(hx, hy, tx, ty);
+    g.addColorStop(0, 'rgba(235, 242, 255, ' + (0.9 * alpha).toFixed(3) + ')');
+    g.addColorStop(0.35, 'rgba(190, 205, 255, ' + (0.42 * alpha).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(160, 175, 255, 0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = isPhone ? 1.1 : 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+    var glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 6);
+    glow.addColorStop(0, 'rgba(235, 242, 255, ' + (0.55 * alpha).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(190, 205, 255, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function draw(now, isStatic) {
+    var time = now / 1000;
     ctx.clearRect(0, 0, width, height);
 
     // One very faint indigo glow.
@@ -121,6 +174,8 @@
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    drawShoot(now, isStatic);
   }
 
   function step(now) {
@@ -142,7 +197,12 @@
       if (s.x < -2) s.x = width + 2;
       else if (s.x > width + 2) s.x = -2;
     }
-    draw(now / 1000, false);
+    if (shootEnabled && !reduce.matches && !shoot && now >= shootAt) startShoot(now);
+    draw(now, false);
+    if (shoot && now - shoot.start >= shoot.duration) {
+      shoot = null;
+      shootAt = now + 15000 + Math.random() * 15000;
+    }
     rafId = requestAnimationFrame(step);
   }
 
@@ -151,6 +211,10 @@
     rafId = null;
     last = 0;
     if (reduce.matches || document.hidden) {
+      if (reduce.matches) {
+        shoot = null;
+        shootAt = performance.now() + 4000;
+      }
       draw(0, true);
       return;
     }
@@ -181,7 +245,14 @@
     if (document.hidden) {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
+      hiddenAt = performance.now();
     } else {
+      if (hiddenAt) {
+        var delta = performance.now() - hiddenAt;
+        shootAt += delta;
+        if (shoot) shoot.start += delta;
+        hiddenAt = 0;
+      }
       start();
     }
   });
