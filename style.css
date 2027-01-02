@@ -34,6 +34,19 @@ body {
 
 a { color: inherit; }
 
+/* Starfield layer (stars.js); sits behind all page content. */
+.stars-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+main, footer.site-footer { position: relative; z-index: 1; }
+
 /* One wrapper for every block: nav, hero, body, footer */
 .wrap {
   max-width: 848px;
@@ -224,7 +237,7 @@ figure {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: rgba(0,0,0,0.3);
+  background: #08080d;
   overflow: hidden;
 }
 
@@ -266,7 +279,7 @@ figcaption {
   padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: rgba(0,0,0,0.3);
+  background: #08080d;
   overflow-x: auto;
 }
 

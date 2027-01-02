@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cudjoe Quincy</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <style>
     /* Home page additions on top of style.css */
     .home-hero {
@@ -243,6 +243,8 @@
       gap: 0.5rem;
     }
 
+    .experience-item + .experience-item { margin-top: 1.25rem; }
+
     .exp-header {
       display: flex;
       align-items: baseline;
@@ -398,6 +400,8 @@
 </head>
 <body>
 
+  <canvas id="stars" class="stars-canvas" aria-hidden="true"></canvas>
+
   <nav class="site">
     <div class="wrap nav-bar">
       <a href="#top" class="nav-brand">~/portfolio</a>
@@ -528,6 +532,27 @@
         <div class="experience-item">
           <div class="exp-header">
             <div>
+              <span class="exp-title">AWS re/Start Trainee</span>
+              <span class="exp-org"> &middot; AmaliTech</span>
+            </div>
+            <span class="exp-date">Aug 2026 &mdash; Oct 2026</span>
+          </div>
+          <p class="exp-desc">
+            AWS training programme covering Linux, networking, scripting,
+            databases, AWS services and professional skills. Built an EC2
+            web server and an S3 static website with Terraform.
+          </p>
+          <div class="exp-tags">
+            <span class="exp-tag">AWS</span>
+            <span class="exp-tag">Linux</span>
+            <span class="exp-tag">Networking</span>
+            <span class="exp-tag">Terraform</span>
+          </div>
+        </div>
+
+        <div class="experience-item">
+          <div class="exp-header">
+            <div>
               <span class="exp-title">Cloud Engineering Fellow</span>
               <span class="exp-org"> &middot; Azubi Africa</span>
             </div>
@@ -568,23 +593,12 @@
             <span class="meta-label">Certification</span>
             <span class="meta-title"><a href="https://learn.microsoft.com/en-gb/users/QuincyCudjoe-4713/credentials/3CF867CD2B6FD35D" target="_blank" rel="noopener">Microsoft Certified: Azure AI Fundamentals</a></span>
             <span class="meta-sub">Microsoft &middot; 2026</span>
-          </div>
-          <div class="meta-card">
-            <span class="meta-label">Certification</span>
-            <span class="meta-title">AWS Cloud Essentials Knowledge Badge</span>
-            <span class="meta-sub">AWS &middot; 2026</span>
-            <a href="https://www.credly.com/badges/b89b6564-a317-48f0-89ad-28c7dd4a7ae4/public_url" target="_blank" rel="noopener" class="verify-link">Verify on Credly ↗</a>
-          </div>
-          <div class="meta-card">
-            <span class="meta-label">Certification</span>
-            <span class="meta-title">Amazon Q Developer Fundamentals</span>
-            <span class="meta-sub">AWS &middot; Jul 2026</span>
-            <a href="https://www.credly.com/badges/348f73f3-7b1a-482b-86aa-5605fffae531/public_url" target="_blank" rel="noopener" class="verify-link">Verify on Credly ↗</a>
+            <a href="https://learn.microsoft.com/en-gb/users/QuincyCudjoe-4713/credentials/3CF867CD2B6FD35D" target="_blank" rel="noopener" class="verify-link">Verify on Microsoft Learn ↗</a>
           </div>
           <div class="meta-card">
             <span class="meta-label">Education</span>
             <span class="meta-title">BSc Computer Science, KNUST</span>
-            <span class="meta-sub">Ghana</span>
+            <span class="meta-sub">Aug 2023</span>
           </div>
         </div>
       </div>
@@ -620,5 +634,6 @@
     <a href="#top">Back to top ↑</a>
   </footer>
 
+  <script src="stars.js?v=2" defer></script>
 </body>
 </html>
